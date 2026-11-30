@@ -50,4 +50,18 @@ describe('games and practice flow', () => {
     expect(screen.getByRole('status').textContent).toContain('Correct');
     expect(onCorrect).toHaveBeenCalledWith('fill-command');
   });
+
+  it('accepts a deep-linked challenge and resets pending answers after history navigation', async () => {
+    const onSelectChallenge = vi.fn();
+    const props = { onCorrect: vi.fn(), onOpenLesson: vi.fn(), onSelectChallenge };
+    const view = render(<ChallengesPage {...props} selectedId="match-concept" />);
+    await userEvent.click(screen.getByRole('button', { name: /topic name/i }));
+    expect(screen.getByRole('button', { name: /topic name/i }).getAttribute('aria-pressed')).toBe('true');
+    view.rerender(<ChallengesPage {...props} selectedId="qos-compatibility" />);
+    expect(screen.getByRole('heading', { name: 'Engineering scenario' })).toBeTruthy();
+    view.rerender(<ChallengesPage {...props} selectedId="match-concept" />);
+    expect(screen.getByRole('button', { name: /topic name/i }).getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(screen.getByRole('button', { name: /All challenges/i }));
+    expect(onSelectChallenge).toHaveBeenCalledWith(null);
+  });
 });

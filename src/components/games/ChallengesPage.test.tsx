@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import ChallengesPage from './ChallengesPage';
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => cleanup());
+
+describe('games and practice flow', () => {
+  it('opens a genuine challenge instead of redirecting into a lesson', async () => {
+    const openLesson = vi.fn();
+    render(<ChallengesPage onCorrect={vi.fn()} onOpenLesson={openLesson} />);
+    expect(screen.getAllByRole('button', { name: /start challenge/i })).toHaveLength(6);
+    await userEvent.click(screen.getAllByRole('button', { name: /start challenge/i })[0]);
+    expect(screen.getByRole('heading', { name: 'Engineering scenario' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Answer options' })).toBeTruthy();
+    expect(openLesson).not.toHaveBeenCalled();
+  });
+
+  it('does not award XP for a wrong answer, and only once for a correct answer', async () => {
+    const onCorrect = vi.fn();
+    render(<ChallengesPage onCorrect={onCorrect} onOpenLesson={vi.fn()} />);
+    await userEvent.click(screen.getAllByRole('button', { name: /start challenge/i })[0]);
+    await userEvent.click(screen.getByRole('button', { name: /The topic name/i }));
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(screen.getByRole('status').textContent).toContain('Not yet');
+    expect(onCorrect).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: /subscription callback/i }));
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(onCorrect).toHaveBeenCalledTimes(1);
+    expect(onCorrect).toHaveBeenCalledWith('match-concept');
+    await userEvent.click(screen.getByRole('button', { name: /choose another challenge/i }));
+    const card = screen.getByRole('heading', { name: 'Match the concept' }).closest('article')!;
+    expect(within(card).getByText('Passed')).toBeTruthy();
+    await userEvent.click(within(card).getByRole('button', { name: /practice again/i }));
+    await userEvent.click(screen.getByRole('button', { name: /subscription callback/i }));
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(onCorrect).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks commands as text and does not execute them', async () => {
+    const onCorrect = vi.fn();
+    render(<ChallengesPage onCorrect={onCorrect} onOpenLesson={vi.fn()} />);
+    await userEvent.click(screen.getAllByRole('button', { name: /start challenge/i })[1]);
+    const input = screen.getByRole('textbox', { name: /ROS 2 terminal command/i });
+    await userEvent.type(input, 'ros2 topic echo /scan');
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(screen.getByRole('status').textContent).toContain('Correct');
+    expect(onCorrect).toHaveBeenCalledWith('fill-command');
+  });
+});

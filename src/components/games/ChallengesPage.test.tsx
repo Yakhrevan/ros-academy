@@ -51,6 +51,26 @@ describe('games and practice flow', () => {
     expect(onCorrect).toHaveBeenCalledWith('fill-command');
   });
 
+  it('records only explicit graded submissions, including retries, with no command text', async () => {
+    const onAttempt = vi.fn();
+    render(<ChallengesPage onCorrect={vi.fn()} onOpenLesson={vi.fn()} onAttempt={onAttempt}/>);
+    await userEvent.click(screen.getAllByRole('button', { name: /start challenge/i })[0]);
+    await userEvent.click(screen.getByRole('button', { name: /topic name/i }));
+    expect(onAttempt).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(onAttempt).toHaveBeenCalledWith('match-concept', 0, false);
+    await userEvent.click(screen.getByRole('button', { name: /subscription callback/i }));
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(onAttempt).toHaveBeenCalledWith('match-concept', 1, true);
+    expect(onAttempt).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole('button', { name: /choose another challenge/i }));
+    const commandCard = screen.getByRole('heading', { name: 'Fill in the command' }).closest('article')!;
+    await userEvent.click(within(commandCard).getByRole('button', { name: /start challenge/i }));
+    await userEvent.type(screen.getByRole('textbox', { name: /ROS 2 terminal command/i }), 'ros2 topic echo /scan');
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(onAttempt).toHaveBeenCalledWith('fill-command', null, true);
+  });
+
   it('accepts a deep-linked challenge and resets pending answers after history navigation', async () => {
     const onSelectChallenge = vi.fn();
     const props = { onCorrect: vi.fn(), onOpenLesson: vi.fn(), onSelectChallenge };

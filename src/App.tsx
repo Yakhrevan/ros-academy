@@ -7,6 +7,7 @@ import LessonCard from "./components/learning/LessonCard";
 import LessonExplorer from "./components/learning/LessonExplorer";
 import LessonJournal from "./components/learning/LessonJournal";
 import StudyDashboard from "./components/learning/StudyDashboard";
+import MasteryDashboard from "./components/learning/MasteryDashboard";
 import LinuxCommandLessonPlayer from "./components/learning/LinuxCommandLessonPlayer";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
 import ChallengesPage from "./components/games/ChallengesPage";
@@ -14,6 +15,7 @@ import ProjectsPage from "./components/projects/ProjectsPage";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
 import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
 import { useStudyJournal } from "./hooks/useStudyJournal";
+import { useAssessmentHistory } from "./hooks/useAssessmentHistory";
 import {
   Activity,
   ArrowDown,
@@ -33,6 +35,7 @@ import {
   Menu,
   Network,
   NotebookPen,
+  ClipboardCheck,
   Play,
   Radio,
   RotateCcw,
@@ -48,6 +51,7 @@ import {
 function App() {
   const { route, navigate } = useAcademyNavigation();
   const { study, storageError, setNote, toggleBookmark, toggleCheckpoint } = useStudyJournal();
+  const { assessment, recordAttempt, storageError: assessmentStorageError } = useAssessmentHistory();
   const active = route.page === "path" ? "path-detail"
     : route.page === "lesson" ? "lesson"
     : route.page === "challenge" ? "games"
@@ -60,6 +64,7 @@ function App() {
   const [termOutput, setTermOutput] = useState("/home/student");
   const [messageCount, setMessageCount] = useState(0);
   const [quizChoice, setQuizChoice] = useState<number | null>(null);
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
   const [xp, setXp] = useState(0);
   const [showDds, setShowDds] = useState(false);
@@ -286,12 +291,14 @@ function App() {
   const openLesson = (lesson: Lesson) => {
     setLastLessonId(lesson.id);
     setQuizChoice(null);
+    setQuizSubmitted(false);
     navigate({ page: "lesson", lessonId: lesson.id });
     setMobileOpen(false);
   };
   useEffect(() => {
     if (progressReady && route.page === "lesson" && lastLessonId !== route.lessonId) setLastLessonId(route.lessonId);
   }, [progressReady, route, lastLessonId]);
+  useEffect(() => { setQuizChoice(null); setQuizSubmitted(false); }, [selected?.id]);
   const toggleComplete = (id: string) => {
     const exists = completed.includes(id);
     setCompleted((prev) =>
@@ -329,16 +336,18 @@ function App() {
     { id: "dashboard", label: "Dashboard", icon: Layers3 },
     { id: "paths", label: "Learning path", icon: GitBranch },
     { id: "study", label: "My study dashboard", icon: NotebookPen },
+    { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
     setQuizChoice(null);
+    setQuizSubmitted(false);
     navigate({ page: "path", pathName: name });
     setMobileOpen(false);
   };
@@ -367,6 +376,7 @@ function App() {
         <div className="top-links">
           <button onClick={() => go("paths")}>Learn</button>
           <button onClick={() => go("study")}>My study</button>
+          <button onClick={() => go("mastery")}>Mastery</button>
           <button onClick={() => go("games")}>Practice</button>
           <button onClick={() => go("projects")}>Projects</button>
         </div>
@@ -439,6 +449,7 @@ function App() {
                 lesson={selected}
                 completed={completed.includes(selected.id)}
                 onProgressChange={updateLessonActivity}
+                onQuizAttempt={(lessonId, stepId, choice, correct) => recordAttempt({ kind: 'lesson', targetId: lessonId, checkId: stepId, choice, correct })}
                 onBack={() => openPath("Linux Fundamentals")}
                 onComplete={toggleComplete}
                 onPreviousLesson={() => {
@@ -570,31 +581,35 @@ function App() {
                             className={
                               "answer-option " +
                               (quizChoice === i
-                                ? i === selected.answer
-                                  ? "correct"
-                                  : "wrong"
+                                ? quizSubmitted ? i === selected.answer ? "correct" : "wrong" : "challenge-selected"
                                 : "")
                             }
+                            aria-pressed={quizChoice === i}
+                            disabled={quizSubmitted}
                             onClick={() => {
                               setQuizChoice(i);
-                              if (i === selected.answer)
-                                addXpOnce(
-                                  "lesson-quiz:" + selected.id,
-                                  10,
-                                  "Correct answer · +10 XP",
-                                );
                             }}
                           >
                             <span>{String.fromCharCode(65 + i)}</span>
                             {o}
-                            {quizChoice === i && i === selected.answer ? (
+                            {quizSubmitted && quizChoice === i && i === selected.answer ? (
                               <Check size={16} />
                             ) : null}
                           </button>
                         ))}
                       </div>
-                      {quizChoice !== null && (
+                      {!quizSubmitted ? <button className="button-secondary full mastery-submit" disabled={quizChoice === null}
+                        onClick={() => {
+                          if (quizChoice === null) return;
+                          const correct = quizChoice === selected.answer;
+                          setQuizSubmitted(true);
+                          recordAttempt({ kind: 'lesson', targetId: selected.id, checkId: 'quiz', choice: quizChoice, correct });
+                          if (correct) addXpOnce('lesson-quiz:' + selected.id, 10, 'Correct answer · +10 XP');
+                        }}>Check answer</button> : null}
+                      {quizSubmitted && quizChoice !== null && (
                         <div
+                          role="status"
+                          aria-live="polite"
                           className={
                             "explanation-box " +
                             (quizChoice === selected.answer
@@ -608,6 +623,9 @@ function App() {
                               : "Not quite. Review the concept."}
                           </b>
                           <p>{selected.why}</p>
+                          <button className="button-secondary mastery-retry" onClick={() => { setQuizSubmitted(false); setQuizChoice(null); }}>
+                            {quizChoice === selected.answer ? 'Practise again' : 'Try again'}
+                          </button>
                         </div>
                       )}
                       <button
@@ -861,6 +879,9 @@ function App() {
             />
           ) : active === "study" ? (
             <StudyDashboard completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath}/>
+          ) : active === "mastery" ? (
+            <MasteryDashboard attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
+              onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}/>
           ) : active === "ros" ? (
             <section>
               <div className="page-heading">
@@ -1043,6 +1064,7 @@ function App() {
               selectedId={route.page === "challenge" ? route.challengeId : null}
               onSelectChallenge={(id) => navigate(id ? { page: "challenge", challengeId: id } : { page: "games" })}
               onCorrect={(id) => addXpOnce("challenge:" + id, 15, "Challenge passed · +15 XP")}
+              onAttempt={(id, choice, correct) => recordAttempt({ kind: 'challenge', targetId: id, checkId: 'challenge', choice, correct })}
               onOpenLesson={(id) => { const lesson = lessons.find((item) => item.id === id); if (lesson) openLesson(lesson); }}
             />
           ) : active === "projects" ? (
@@ -1297,6 +1319,9 @@ function App() {
                 </div>
               </section>
               <StudyDashboard compact completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath} onOpenDashboard={() => go("study")}/>
+              <MasteryDashboard compact attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
+                onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}
+                onOpenDashboard={() => go('mastery')}/>
               <section className="course-progress-section">
                 <div className="section-heading">
                   <div>

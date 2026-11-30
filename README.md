@@ -39,6 +39,8 @@ A visual, gamified learning platform designed to teach robotics from Linux funda
 - Personal study dashboard (`#/study`) with published lesson completion, three self-reflection checkpoints per lesson, saved notes and bookmarked lessons.
 - Ordered lesson roadmaps include editorial prerequisite suggestions and a direct link to every published lesson; no invented content or locked curriculum gates.
 - Lesson journals keep up to 3,000 characters of notes per lesson, bookmarks and optional self-checks in this browser. These do **not** award XP, substitute for quiz grading or change completion flags.
+- Mastery & assessment dashboard (`#/mastery`) records explicit quiz submissions, per-command Linux checks and challenge retries; shows per-topic practice evidence, a revision queue, filtered lessons and recent attempts.
+- Assessment history is browser-local and independent of XP, course completion, saved notes and self-checks. Standard quizzes now use an explicit **Check answer** button, with repeatable practice and one-time XP.
 - GitHub Pages deployment workflow.
 
 ## Curriculum roadmap
@@ -89,6 +91,22 @@ site data removes them. Do not use the study notes to store private credentials
 or safety-critical hardware records. Self-checks indicate a learner's personal
 reflection, not a verified assessment or certification.
 
+M3 stores up to the latest **400 scored submissions** under
+`ros-academy:assessment-v1` (schema version 1). Lesson quizzes and individual
+Linux command knowledge checks record answer option indices, result and time;
+challenge commands record **only pass/fail**, never the typed text. Unknown
+IDs, impossible options and invalid records are rejected when loading saved
+history. The dashboard's “On track” category means two consecutive correct
+answers to a standard lesson quiz or correct latest submissions for every
+published check in a Linux lesson. It does **not** imply verified competence,
+real-world ROS or Linux execution, or certification. Retrying the same question
+can affect the indicator; there is no spaced-repetition or identity verification.
+
+Previously earned XP and pre-M3 check completions are preserved. Earlier
+graded attempts were not recorded and cannot be reconstructed: the dashboard
+starts with an empty history until a learner submits a new answer. Browser
+data is not synchronized, so clearing it removes assessment evidence.
+
 Milestone 0 engineering findings, change boundaries and verification checklist:
 [`docs/M0_AUDIT.md`](docs/M0_AUDIT.md).
 
@@ -97,6 +115,9 @@ Milestone 1 learning UX scope, route examples and verification checklist:
 
 Milestone 2 personal learning experience, data behavior and verification:
 [`docs/M2_AUDIT.md`](docs/M2_AUDIT.md).
+
+Milestone 3 graded evidence model, security boundaries and test checklist:
+[`docs/M3_AUDIT.md`](docs/M3_AUDIT.md).
 
 ## Publish with GitHub Pages
 

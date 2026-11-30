@@ -16,12 +16,13 @@ function loadCompleted(): string[] {
 
 type Props = {
   onCorrect: (id: string) => void;
+  onAttempt?: (id: string, choice: number | null, correct: boolean) => void;
   onOpenLesson: (id: string) => void;
   selectedId?: string | null;
   onSelectChallenge?: (id: string | null) => void;
 };
 
-export default function ChallengesPage({ onCorrect, onOpenLesson, selectedId, onSelectChallenge }: Props) {
+export default function ChallengesPage({ onCorrect, onAttempt, onOpenLesson, selectedId, onSelectChallenge }: Props) {
   const [completed, setCompleted] = useState<string[]>(loadCompleted);
   const [internalActiveId, setInternalActiveId] = useState<string | null>(null);
   const activeId = selectedId === undefined ? internalActiveId : selectedId;
@@ -59,8 +60,9 @@ export default function ChallengesPage({ onCorrect, onOpenLesson, selectedId, on
   }
 
   function submitChallenge() {
-    if (!activeChallenge) return;
+    if (!activeChallenge || submitted === true || (activeChallenge.kind === 'choice' ? selectedOption === null : !command.trim())) return;
     const result = gradeChallenge(activeChallenge, activeChallenge.kind === 'command' ? command : selectedOption ?? -1);
+    onAttempt?.(activeChallenge.id, activeChallenge.kind === 'choice' ? selectedOption : null, result);
     setSubmitted(result);
     if (result && !completed.includes(activeChallenge.id)) {
       setCompleted((previous) => [...previous, activeChallenge.id]);

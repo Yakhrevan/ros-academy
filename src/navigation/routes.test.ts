@@ -21,7 +21,7 @@ describe('shareable academy hash navigation', () => {
   });
 
   it('handles base routes, unknown IDs, malformed encodings and extra path segments safely', () => {
-    for (const page of ['dashboard', 'paths', 'study', 'ros', 'games', 'projects'] as const) expect(routeFromHash(routeToHash({ page }))).toEqual({ page });
+    for (const page of ['dashboard', 'paths', 'study', 'mastery', 'ros', 'games', 'projects'] as const) expect(routeFromHash(routeToHash({ page }))).toEqual({ page });
     expect(routeFromHash('')).toEqual({ page: 'dashboard' });
     expect(routeFromHash('#/lesson/no-such-lesson')).toEqual({ page: 'dashboard' });
     expect(routeFromHash('#/lesson/%ZZ')).toEqual({ page: 'dashboard' });

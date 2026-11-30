@@ -30,8 +30,8 @@ test('project roadmap opens and manual checklist persists across reload', async 
   await page.getByRole('checkbox').first().check();
   await expect(page.getByText('1 of 3 steps self-checked')).toBeVisible();
   await page.reload();
-  await page.locator('.sidebar').getByRole('button', { name: 'Projects', exact: true }).click();
-  await page.getByRole('button', { name: /View project roadmap/i }).first().click();
+  await expect(page).toHaveURL(/#\/projects\/diff-drive$/);
+  await expect(page.getByRole('heading', { name: /Differential-drive robot/i })).toBeVisible();
   await expect(page.getByRole('checkbox').first()).toBeChecked();
 });
 
@@ -53,5 +53,138 @@ for (const width of [320, 768, 1280]) {
     await expect(page.getByRole('heading', { name: /Understand how/i })).toBeVisible();
     const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(hasHorizontalOverflow).toBe(false);
+  });
+}
+
+test('shareable lesson and project URLs reopen the correct content directly', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/ros-nodes');
+  await expect(page.getByRole('heading', { name: /Nodes, topics & message flow/i }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Nodes, topics & message flow/i }).first()).toBeVisible();
+  await page.goto('/ros-academy/#/games/match-concept');
+  await expect(page.getByRole('heading', { name: 'Engineering scenario' })).toBeVisible();
+  await page.goto('/ros-academy/#/projects/warehouse-amr');
+  await expect(page.getByRole('heading', { name: /Warehouse AMR/i }).first()).toBeVisible();
+});
+
+test('course navigation supports browser back and forward with readable paths', async ({ page }) => {
+  await page.goto('/ros-academy/');
+  await page.locator('.sidebar').getByRole('button', { name: 'Learning path' }).click();
+  await expect(page).toHaveURL(/#\/paths$/);
+  await page.getByRole('button', { name: /Explore lessons/i }).first().click();
+  await expect(page).toHaveURL(/#\/paths\/linux-fundamentals$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: /Your robotics learning path/i })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByText('0 of 15 available lessons completed')).toBeVisible();
+  await page.goto('/ros-academy/#/paths/programming-for-robotics');
+  await expect(page.getByRole('heading', { name: /Programming for Robotics/i }).first()).toBeVisible();
+});
+
+test('global search, concept filters and keyboard shortcut reveal all published lessons', async ({ page }) => {
+  await page.goto('/ros-academy/');
+  await page.keyboard.press('/');
+  const search = page.getByRole('searchbox', { name: 'Search lessons and concepts' });
+  await expect(search).toBeFocused();
+  await search.fill('qos reliability');
+  await expect(page).toHaveURL(/#\/paths$/);
+  await expect(page.getByRole('heading', { name: 'DDS discovery & QoS' })).toBeVisible();
+  await page.getByLabel('Learning path').selectOption('ROS 2 Internals');
+  await expect(page.getByText('1 available lesson')).toBeVisible();
+  await page.getByLabel('Learning path').selectOption('Industrial Engineering');
+  await expect(page.getByRole('heading', { name: 'No matching lessons' })).toBeVisible();
+  await page.getByRole('button', { name: /Clear filters/i }).click();
+  await expect(page.getByText('22 available lessons')).toBeVisible();
+  await search.fill('linux');
+  await search.press('Escape');
+  await expect(search).toHaveValue('');
+});
+
+test('resume skips completed recent lessons and respects incomplete progression', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('ros-academy:dashboard-progress',
+    JSON.stringify({ completed: ['linux-files'], lastLessonId: 'linux-files', xp: 20 })));
+  await page.goto('/ros-academy/');
+  const resume = page.locator('.dashboard-resume-row');
+  await expect(resume).toContainText('Processes, signals & environment');
+  await expect(resume.getByRole('button', { name: /Start next lesson/i })).toBeVisible();
+  await resume.getByRole('button', { name: /Start next lesson/i }).click();
+  await expect(page).toHaveURL(/#\/lesson\/linux-process$/);
+});
+
+test('mobile navigation is dismissible by scrim, Escape and selecting a section', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/ros-academy/');
+  const menu = page.getByRole('button', { name: 'Toggle navigation' });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page.getByRole('button', { name: 'Close navigation' }).click({ position: { x: 360, y: 120 }, force: true });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Games & quizzes' }).click();
+  await expect(page.getByRole('heading', { name: 'Games & Challenges' })).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('M2 journal saves notes, bookmarks and personal checkpoints after reload', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/ros-nodes');
+  await expect(page.getByRole('heading', { name: 'Study notes & checkpoints' })).toBeVisible();
+  const notes = page.getByRole('textbox', { name: 'Notes for Nodes, topics & message flow' });
+  await notes.fill('Publisher -> topic -> subscription; check QoS.');
+  await page.getByRole('button', { name: 'Bookmark lesson' }).click();
+  await page.getByRole('checkbox', { name: /I can explain the main concept/i }).check();
+  await expect(page.getByText(/1 of 3 self-checked/)).toBeVisible();
+  await page.reload();
+  await expect(notes).toHaveValue('Publisher -> topic -> subscription; check QoS.');
+  await expect(page.getByRole('button', { name: 'Bookmarked' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('checkbox', { name: /I can explain the main concept/i })).toBeChecked();
+  await page.locator('.sidebar').getByRole('button', { name: 'My study dashboard' }).click();
+  await expect(page).toHaveURL(/#\/study$/);
+  await expect(page.getByRole('heading', { name: 'Bookmarked lessons' })).toBeVisible();
+  await expect(page.getByText('Publisher -> topic -> subscription; check QoS.')).toBeVisible();
+  await expect(page.getByText('1 / 66')).toBeVisible();
+  await expect(page.getByText('0 / 22')).toBeVisible();
+});
+
+test('M2 self-checks do not award XP, mark lessons complete or alter graded progress', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/services');
+  await expect(page.getByText(/suggested topic first/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nodes, topics & message flow' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /I tried the example or simulation/i }).check();
+  await page.getByRole('checkbox', { name: /I know where this applies/i }).check();
+  await expect(page.getByText(/2 of 3 self-checked/)).toBeVisible();
+  await page.locator('.sidebar').getByRole('button', { name: 'My study dashboard' }).click();
+  await expect(page.getByText('2 / 66')).toBeVisible();
+  await expect(page.getByText('0 / 22')).toBeVisible();
+  await expect(page.locator('.xp-pill')).toContainText('0 XP');
+  await page.goto('/ros-academy/#/paths/ros-2-core');
+  await expect(page.getByText('0 of 2 available lessons completed')).toBeVisible();
+});
+
+test('M2 roadmap shows every published lesson and navigable advisory prerequisites', async ({ page }) => {
+  await page.goto('/ros-academy/#/paths/linux-fundamentals');
+  await expect(page.getByRole('heading', { name: 'Published lesson sequence' })).toBeVisible();
+  const steps = page.locator('.course-roadmap-step');
+  await expect(steps).toHaveCount(15);
+  await expect(steps.nth(1)).toContainText('Linux filesystem & navigation');
+  await expect(steps.nth(1)).toContainText('1 suggested prerequisite');
+  await steps.nth(1).getByRole('button', { name: /Open lesson/i }).click();
+  await expect(page).toHaveURL(/#\/lesson\/linux-process$/);
+  await expect(page.getByRole('heading', { name: 'Study notes & checkpoints' })).toBeVisible();
+  await page.getByRole('button', { name: 'Linux filesystem & navigation' }).click();
+  await expect(page).toHaveURL(/#\/lesson\/linux-files$/);
+});
+
+for (const width of [320, 375, 768]) {
+  test(`M2 journal, study dashboard and roadmap fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    for (const route of ['study', 'paths/linux-fundamentals', 'lesson/ros-nodes']) {
+      await page.goto('/ros-academy/#/' + route);
+      await expect(page.locator('.main-content')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, `horizontal overflow at ${width}px for ${route}`).toBe(false);
+    }
   });
 }

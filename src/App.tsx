@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lesson } from "./types/lesson";
 import { lessons, paths, phases } from "./data/curriculum";
 import { getLinuxCommandOutputs } from "./simulators/linux/commandOutputs";
 import { executeCommand } from "./simulators/linux/executeCommand";
 import LessonCard from "./components/learning/LessonCard";
+import LessonExplorer from "./components/learning/LessonExplorer";
+import LessonJournal from "./components/learning/LessonJournal";
+import StudyDashboard from "./components/learning/StudyDashboard";
 import LinuxCommandLessonPlayer from "./components/learning/LinuxCommandLessonPlayer";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
 import ChallengesPage from "./components/games/ChallengesPage";
 import ProjectsPage from "./components/projects/ProjectsPage";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
+import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
+import { useStudyJournal } from "./hooks/useStudyJournal";
 import {
   Activity,
   ArrowDown,
@@ -27,6 +32,7 @@ import {
   Layers3,
   Menu,
   Network,
+  NotebookPen,
   Play,
   Radio,
   RotateCcw,
@@ -40,8 +46,15 @@ import {
 } from "lucide-react";
 
 function App() {
-  const [active, setActive] = useState("dashboard");
-  const [selected, setSelected] = useState<Lesson | null>(null);
+  const { route, navigate } = useAcademyNavigation();
+  const { study, storageError, setNote, toggleBookmark, toggleCheckpoint } = useStudyJournal();
+  const active = route.page === "path" ? "path-detail"
+    : route.page === "lesson" ? "lesson"
+    : route.page === "challenge" ? "games"
+    : route.page === "project" ? "projects" : route.page;
+  const selected = route.page === "lesson"
+    ? lessons.find((lesson) => lesson.id === route.lessonId) ?? null : null;
+  const selectedPath = route.page === "path" ? route.pathName : "Linux Fundamentals";
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("pwd");
   const [termOutput, setTermOutput] = useState("/home/student");
@@ -54,8 +67,35 @@ function App() {
   const [linuxInput, setLinuxInput] = useState("pwd");
   const [linuxHistory, setLinuxHistory] = useState<string[]>([]);
   const [bootChoice, setBootChoice] = useState("ubuntu");
-  const [selectedPath, setSelectedPath] = useState("Linux Fundamentals");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const initialRouteRef = useRef(true);
+  const preserveSearchFocusRef = useRef(false);
+  useEffect(() => {
+    if (initialRouteRef.current) { initialRouteRef.current = false; return; }
+    if (preserveSearchFocusRef.current) { preserveSearchFocusRef.current = false; return; }
+    mainRef.current?.focus();
+  }, [route]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const [toast, setToast] = useState("");
   const [lastLessonId, setLastLessonId] = useState("");
   const [resumeDetails, setResumeDetails] = useState<{
@@ -218,15 +258,8 @@ function App() {
         return prev;
       return { ...prev, [id]: { practised, passedChecks } };
     });
-  const visibleLessons = useMemo(
-    () =>
-      lessons.filter((l) =>
-        (l.title + " " + l.description + " " + l.phase)
-          .toLowerCase()
-          .includes(search.toLowerCase()),
-      ),
-    [search],
-  );
+  const lastIncomplete = lessons.find((lesson) => lesson.id === lastLessonId && !completed.includes(lesson.id));
+  const nextLesson = lastIncomplete ?? lessons.find((lesson) => !completed.includes(lesson.id)) ?? null;
   const notify = (text: string) => {
     setToast(text);
     window.setTimeout(() => setToast(""), 2200);
@@ -252,11 +285,13 @@ function App() {
   };
   const openLesson = (lesson: Lesson) => {
     setLastLessonId(lesson.id);
-    setSelected(lesson);
     setQuizChoice(null);
-    setActive("lesson");
+    navigate({ page: "lesson", lessonId: lesson.id });
     setMobileOpen(false);
   };
+  useEffect(() => {
+    if (progressReady && route.page === "lesson" && lastLessonId !== route.lessonId) setLastLessonId(route.lessonId);
+  }, [progressReady, route, lastLessonId]);
   const toggleComplete = (id: string) => {
     const exists = completed.includes(id);
     setCompleted((prev) =>
@@ -293,29 +328,30 @@ function App() {
   const nav = [
     { id: "dashboard", label: "Dashboard", icon: Layers3 },
     { id: "paths", label: "Learning path", icon: GitBranch },
+    { id: "study", label: "My study dashboard", icon: NotebookPen },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    setActive(id);
-    setSelected(null);
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
-    setSelectedPath(name);
-    setSelected(null);
     setQuizChoice(null);
-    setActive("path-detail");
+    navigate({ page: "path", pathName: name });
     setMobileOpen(false);
   };
   return (
     <div className="app-shell">
+      <button className="skip-link" onClick={() => mainRef.current?.focus()}>Skip to main content</button>
       <header className="topbar">
         <button
           className="mobile-menu icon-button"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle navigation"
+          aria-expanded={mobileOpen}
+          aria-controls="academy-navigation"
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -330,14 +366,25 @@ function App() {
         </button>
         <div className="top-links">
           <button onClick={() => go("paths")}>Learn</button>
+          <button onClick={() => go("study")}>My study</button>
           <button onClick={() => go("games")}>Practice</button>
           <button onClick={() => go("projects")}>Projects</button>
         </div>
         <label className="searchbox">
           <Search size={16} />
           <input
+            ref={searchInputRef}
+            type="search"
+            aria-label="Search lessons and concepts"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              if (e.target.value.trim() && active !== "paths") {
+                preserveSearchFocusRef.current = true;
+                go("paths");
+              }
+            }}
+            onKeyDown={(event) => { if (event.key === "Escape") { setSearch(""); event.currentTarget.blur(); } }}
             placeholder="Search concepts, lessons…"
           />
         </label>
@@ -353,12 +400,14 @@ function App() {
         </div>
       </header>
       <div className="app-layout">
-        <aside className={"sidebar " + (mobileOpen ? "open" : "")}>
+        {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
+        <aside id="academy-navigation" aria-label="Academy navigation" className={"sidebar " + (mobileOpen ? "open" : "")}>
           <div className="sidebar-label">WORKSPACE</div>
           {nav.map((n) => (
             <button
               key={n.id}
-              className={"nav-item " + (active === n.id ? "active" : "")}
+              className={"nav-item " + ((n.id === "paths" && (active === "path-detail" || active === "lesson") || active === n.id) ? "active" : "")}
+              aria-current={(n.id === "paths" && (active === "path-detail" || active === "lesson") || active === n.id) ? "page" : undefined}
               onClick={() => go(n.id)}
             >
               <n.icon size={17} />
@@ -383,7 +432,7 @@ function App() {
           </div>
           <div className="sidebar-foot">ROS 2 HUMBLE · UBUNTU 22.04</div>
         </aside>
-        <main className="main-content">
+        <main id="main-content" className="main-content" ref={mainRef} tabIndex={-1}>
           {selected ? (
             selected.phase === "Linux Fundamentals" ? (
               <LinuxCommandLessonPlayer
@@ -804,10 +853,14 @@ function App() {
             <CoursePathDetail
               pathName={selectedPath}
               completed={completed}
+              study={study}
+              onToggleBookmark={toggleBookmark}
               onBack={() => go("paths")}
               onSelectPath={openPath}
               onOpenLesson={openLesson}
             />
+          ) : active === "study" ? (
+            <StudyDashboard completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath}/>
           ) : active === "ros" ? (
             <section>
               <div className="page-heading">
@@ -987,11 +1040,17 @@ function App() {
             </section>
           ) : active === "games" ? (
             <ChallengesPage
+              selectedId={route.page === "challenge" ? route.challengeId : null}
+              onSelectChallenge={(id) => navigate(id ? { page: "challenge", challengeId: id } : { page: "games" })}
               onCorrect={(id) => addXpOnce("challenge:" + id, 15, "Challenge passed · +15 XP")}
               onOpenLesson={(id) => { const lesson = lessons.find((item) => item.id === id); if (lesson) openLesson(lesson); }}
             />
           ) : active === "projects" ? (
-            <ProjectsPage onOpenLesson={(id) => { const lesson = lessons.find((item) => item.id === id); if (lesson) openLesson(lesson); }} />
+            <ProjectsPage
+              selectedId={route.page === "project" ? route.projectId : null}
+              onSelectProject={(id) => navigate(id ? { page: "project", projectId: id } : { page: "projects" })}
+              onOpenLesson={(id) => { const lesson = lessons.find((item) => item.id === id); if (lesson) openLesson(lesson); }}
+            />
           ) : active === "paths" ? (
             <section>
               <div className="page-heading">
@@ -1037,33 +1096,7 @@ function App() {
                   </article>
                 ))}
               </div>
-              <div className="section-heading">
-                <h2>{search ? "Matching lessons" : "Featured lessons"}</h2>
-              </div>
-              {visibleLessons.length ? (
-                <div className="lesson-cards">
-                  {visibleLessons.slice(0, search ? 12 : 4).map((l) => (
-                    <LessonCard
-                      key={l.id}
-                      lesson={l}
-                      done={completed.includes(l.id)}
-                      onOpen={openLesson}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="panel empty-state">
-                  <Search />
-                  <h3>No matching next lesson</h3>
-                  <p>Choose a learning path to continue.</p>
-                  <button
-                    className="button-secondary"
-                    onClick={() => setSearch("")}
-                  >
-                    Clear search
-                  </button>
-                </div>
-              )}
+              <LessonExplorer query={search} onQueryChange={setSearch} completed={completed} onOpenLesson={openLesson} />
             </section>
           ) : (
             <>
@@ -1217,16 +1250,14 @@ function App() {
                   <div className="dashboard-resume-copy">
                     <span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span>
                     <b>
-                      {lessons.find((l) => l.id === lastLessonId)?.title ||
-                        lessons.find((l) => !completed.includes(l.id))?.title ||
-                        "All starter lessons completed"}
+                      {nextLesson?.title || "All available lessons completed"}
                     </b>
                     <small>
-                      {lastLessonId
+                      {lastIncomplete
                         ? "Continue your most recently opened lesson."
-                        : "Start with the next lesson that is not marked complete."}
+                        : nextLesson ? "Start with the next lesson that is not marked complete." : "Great work! Explore paths and revisit any topic."}
                     </small>
-                    {lastLessonId && (
+                    {lastIncomplete?.phase === "Linux Fundamentals" && (
                       <div className="resume-position-details">
                         <span>
                           <b>Command</b>{" "}
@@ -1256,18 +1287,16 @@ function App() {
                   <button
                     className="button-primary"
                     onClick={() => {
-                      const next =
-                        lessons.find((l) => l.id === lastLessonId) ||
-                        lessons.find((l) => !completed.includes(l.id)) ||
-                        lessons[0];
-                      if (next) openLesson(next);
+                      if (nextLesson) openLesson(nextLesson);
+                      else go("paths");
                     }}
                   >
-                    {lastLessonId ? "Resume lesson" : "Start next lesson"}{" "}
+                    {lastIncomplete ? "Resume lesson" : nextLesson ? "Start next lesson" : "Browse paths"}{" "}
                     <ArrowRight size={15} />
                   </button>
                 </div>
               </section>
+              <StudyDashboard compact completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath} onOpenDashboard={() => go("study")}/>
               <section className="course-progress-section">
                 <div className="section-heading">
                   <div>
@@ -1510,6 +1539,17 @@ function App() {
               </div>
             </>
           )}
+          {selected && <LessonJournal
+            key={selected.id}
+            lesson={selected}
+            completed={completed}
+            study={study}
+            storageError={storageError}
+            onNoteChange={setNote}
+            onToggleBookmark={toggleBookmark}
+            onToggleCheckpoint={toggleCheckpoint}
+            onOpenLesson={openLesson}
+          />}
           <footer className="footer">
             <span>ROS ACADEMY</span>
             <span>ROS 2 Humble · Ubuntu 22.04 learning track</span>

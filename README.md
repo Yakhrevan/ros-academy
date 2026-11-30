@@ -32,6 +32,13 @@ A visual, gamified learning platform designed to teach robotics from Linux funda
 - Four actionable project roadmaps for differential-drive robots, warehouse AMRs, embedded motor integration and drone telemetry. Each has prerequisites, inspection commands, expected evidence and manually checked steps.
 - Accurate progress percentages based on published lessons (including paths with no lessons yet), and continuation to the first unfinished lesson.
 - Modular learning-path, challenge, project and progress components with automated UI and logic tests.
+- Shareable URLs for learning paths, lessons, challenges and project roadmaps, with browser Back/Forward support. GitHub Pages-safe hash routing requires no server redirects.
+- Search across lesson topics, descriptions and learning objectives; filter by course, difficulty and incomplete status. All published lessons are discoverable without a result cap.
+- Keyboard-first features: `/` focuses lesson search, Escape clears search or closes the mobile menu, a skip-to-content control and visible navigation state.
+- Dashboard resume chooses the latest unfinished lesson or next incomplete course item (completed lessons are skipped).
+- Personal study dashboard (`#/study`) with published lesson completion, three self-reflection checkpoints per lesson, saved notes and bookmarked lessons.
+- Ordered lesson roadmaps include editorial prerequisite suggestions and a direct link to every published lesson; no invented content or locked curriculum gates.
+- Lesson journals keep up to 3,000 characters of notes per lesson, bookmarks and optional self-checks in this browser. These do **not** award XP, substitute for quiz grading or change completion flags.
 - GitHub Pages deployment workflow.
 
 ## Curriculum roadmap
@@ -76,8 +83,20 @@ self-attestations**, not runtime evidence or safety certification. The example
 ROS commands in project roadmaps must be run separately in a properly configured
 simulation or carefully controlled local environment.
 
+M2 journal notes, bookmarks and personal checkpoints are stored separately under
+`ros-academy:study-v1`. They remain on the current browser/device only; clearing
+site data removes them. Do not use the study notes to store private credentials
+or safety-critical hardware records. Self-checks indicate a learner's personal
+reflection, not a verified assessment or certification.
+
 Milestone 0 engineering findings, change boundaries and verification checklist:
 [`docs/M0_AUDIT.md`](docs/M0_AUDIT.md).
+
+Milestone 1 learning UX scope, route examples and verification checklist:
+[`docs/M1_AUDIT.md`](docs/M1_AUDIT.md).
+
+Milestone 2 personal learning experience, data behavior and verification:
+[`docs/M2_AUDIT.md`](docs/M2_AUDIT.md).
 
 ## Publish with GitHub Pages
 

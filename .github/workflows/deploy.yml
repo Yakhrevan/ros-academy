@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # Verify stacked review PRs without publishing M0, M1 or M2.
+    branches: [main, feature/ros-academy-m0-stabilization, feature/ros-academy-m1-learning-ux]
   workflow_dispatch:
 permissions:
   contents: read

@@ -20,10 +20,11 @@ function readChecks(): Record<string, string[]> {
   }
 }
 
-type Props = { onOpenLesson: (id: string) => void };
+type Props = { onOpenLesson: (id: string) => void; selectedId?: string | null; onSelectProject?: (id: string | null) => void };
 
-export default function ProjectsPage({ onOpenLesson }: Props) {
-  const [activeId, setActiveId] = useState<string | null>(null);
+export default function ProjectsPage({ onOpenLesson, selectedId, onSelectProject }: Props) {
+  const [internalActiveId, setInternalActiveId] = useState<string | null>(null);
+  const activeId = selectedId === undefined ? internalActiveId : selectedId;
   const [checks, setChecks] = useState<Record<string, string[]>>(readChecks);
   const activeProject = projects.find((project) => project.id === activeId);
 
@@ -31,6 +32,11 @@ export default function ProjectsPage({ onOpenLesson }: Props) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(checks)); }
     catch { /* Manual checklists remain usable without storage. */ }
   }, [checks]);
+
+  function selectProject(id: string | null) {
+    setInternalActiveId(id);
+    onSelectProject?.(id);
+  }
 
   function toggleCheck(projectId: string, stepId: string) {
     setChecks((previous) => {
@@ -43,7 +49,7 @@ export default function ProjectsPage({ onOpenLesson }: Props) {
   if (activeProject) {
     const checked = checks[activeProject.id] ?? [];
     return <section className="project-detail-page">
-      <button className="back-link" onClick={() => setActiveId(null)}><ArrowLeft size={15} /> All projects</button>
+      <button className="back-link" onClick={() => selectProject(null)}><ArrowLeft size={15} /> All projects</button>
       <div className="project-detail-hero"><span className="eyebrow">PROJECT ROADMAP · {activeProject.level}</span>
         <h1>{activeProject.icon} {activeProject.title}</h1><p>{activeProject.desc}</p>
         <div className="project-lesson-count">{checked.length} of {activeProject.steps.length} steps self-checked</div>
@@ -76,7 +82,7 @@ export default function ProjectsPage({ onOpenLesson }: Props) {
       <div className="project-art" aria-hidden="true">{project.icon}</div><span className="eyebrow">{project.level}</span>
       <h3>{project.title}</h3><p>{project.desc}</p>
       <ul>{project.steps.map((step) => <li key={step.id}><Check size={14}/>{step.title}</li>)}</ul>
-      <button className="button-secondary" onClick={() => setActiveId(project.id)}>View project roadmap <ArrowRight size={15}/></button>
+      <button className="button-secondary" onClick={() => selectProject(project.id)}>View project roadmap <ArrowRight size={15}/></button>
     </article>)}</div>
     <div className="info-banner"><Cpu size={18}/><div><b>Hardware safety</b><p>Real robot exercises must include safe test areas, emergency-stop procedures, command timeouts and verified hardware limits. Simulations cannot certify safety.</p></div></div>
   </section>;

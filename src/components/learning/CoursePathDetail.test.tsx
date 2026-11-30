@@ -11,7 +11,8 @@ describe('course path detail', () => {
     const openLesson = vi.fn();
     render(<CoursePathDetail pathName="ROS 2 Core" completed={['ros-nodes']} onBack={vi.fn()} onSelectPath={vi.fn()} onOpenLesson={openLesson} />);
     expect(screen.getByText(/1 of 2 available lessons completed/)).toBeTruthy();
-    expect(screen.getByText('Services & actions')).toBeTruthy();
+    expect(screen.getAllByText('Services & actions')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Published lesson sequence' })).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: /start lesson/i }));
     expect(openLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'services' }));
   });

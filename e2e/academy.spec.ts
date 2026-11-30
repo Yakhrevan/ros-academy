@@ -127,3 +127,64 @@ test('mobile navigation is dismissible by scrim, Escape and selecting a section'
   await expect(page.getByRole('heading', { name: 'Games & Challenges' })).toBeVisible();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('M2 journal saves notes, bookmarks and personal checkpoints after reload', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/ros-nodes');
+  await expect(page.getByRole('heading', { name: 'Study notes & checkpoints' })).toBeVisible();
+  const notes = page.getByRole('textbox', { name: 'Notes for Nodes, topics & message flow' });
+  await notes.fill('Publisher -> topic -> subscription; check QoS.');
+  await page.getByRole('button', { name: 'Bookmark lesson' }).click();
+  await page.getByRole('checkbox', { name: /I can explain the main concept/i }).check();
+  await expect(page.getByText(/1 of 3 self-checked/)).toBeVisible();
+  await page.reload();
+  await expect(notes).toHaveValue('Publisher -> topic -> subscription; check QoS.');
+  await expect(page.getByRole('button', { name: 'Bookmarked' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('checkbox', { name: /I can explain the main concept/i })).toBeChecked();
+  await page.locator('.sidebar').getByRole('button', { name: 'My study dashboard' }).click();
+  await expect(page).toHaveURL(/#\/study$/);
+  await expect(page.getByRole('heading', { name: 'Bookmarked lessons' })).toBeVisible();
+  await expect(page.getByText('Publisher -> topic -> subscription; check QoS.')).toBeVisible();
+  await expect(page.getByText('1 / 66')).toBeVisible();
+  await expect(page.getByText('0 / 22')).toBeVisible();
+});
+
+test('M2 self-checks do not award XP, mark lessons complete or alter graded progress', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/services');
+  await expect(page.getByText(/suggested topic first/i)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nodes, topics & message flow' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /I tried the example or simulation/i }).check();
+  await page.getByRole('checkbox', { name: /I know where this applies/i }).check();
+  await expect(page.getByText(/2 of 3 self-checked/)).toBeVisible();
+  await page.locator('.sidebar').getByRole('button', { name: 'My study dashboard' }).click();
+  await expect(page.getByText('2 / 66')).toBeVisible();
+  await expect(page.getByText('0 / 22')).toBeVisible();
+  await expect(page.locator('.xp-pill')).toContainText('0 XP');
+  await page.goto('/ros-academy/#/paths/ros-2-core');
+  await expect(page.getByText('0 of 2 available lessons completed')).toBeVisible();
+});
+
+test('M2 roadmap shows every published lesson and navigable advisory prerequisites', async ({ page }) => {
+  await page.goto('/ros-academy/#/paths/linux-fundamentals');
+  await expect(page.getByRole('heading', { name: 'Published lesson sequence' })).toBeVisible();
+  const steps = page.locator('.course-roadmap-step');
+  await expect(steps).toHaveCount(15);
+  await expect(steps.nth(1)).toContainText('Linux filesystem & navigation');
+  await expect(steps.nth(1)).toContainText('1 suggested prerequisite');
+  await steps.nth(1).getByRole('button', { name: /Open lesson/i }).click();
+  await expect(page).toHaveURL(/#\/lesson\/linux-process$/);
+  await expect(page.getByRole('heading', { name: 'Study notes & checkpoints' })).toBeVisible();
+  await page.getByRole('button', { name: 'Linux filesystem & navigation' }).click();
+  await expect(page).toHaveURL(/#\/lesson\/linux-files$/);
+});
+
+for (const width of [320, 375, 768]) {
+  test(`M2 journal, study dashboard and roadmap fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    for (const route of ['study', 'paths/linux-fundamentals', 'lesson/ros-nodes']) {
+      await page.goto('/ros-academy/#/' + route);
+      await expect(page.locator('.main-content')).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      expect(overflow, `horizontal overflow at ${width}px for ${route}`).toBe(false);
+    }
+  });
+}

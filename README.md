@@ -28,7 +28,10 @@ A visual, gamified learning platform designed to teach robotics from Linux funda
 - Expandable conceptual ROS 2 communication stack (rclpy/rclcpp → rcl → RMW → DDS).
 - Structured lessons with learning objectives, explanations, code examples, expected behavior, industrial context and knowledge checks.
 - Interactive quiz feedback, completion tracking and quick challenges.
-- Project roadmaps for differential-drive robots, warehouse AMRs, embedded motor integration and drone telemetry.
+- Six independent challenge assessments with answer checking, retry, one-time XP and browser-local completion state.
+- Four actionable project roadmaps for differential-drive robots, warehouse AMRs, embedded motor integration and drone telemetry. Each has prerequisites, inspection commands, expected evidence and manually checked steps.
+- Accurate progress percentages based on published lessons (including paths with no lessons yet), and continuation to the first unfinished lesson.
+- Modular learning-path, challenge, project and progress components with automated UI and logic tests.
 - GitHub Pages deployment workflow.
 
 ## Curriculum roadmap
@@ -47,7 +50,7 @@ A visual, gamified learning platform designed to teach robotics from Linux funda
 Requires Node.js 20 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -57,6 +60,24 @@ Create a production build:
 npm run build
 npm run preview
 ```
+
+Run the automated unit/component tests with `npm test`. The suite covers the simulated terminal,
+curriculum/progress data, challenge grading, project roadmaps and interactive UI
+flows. Run browser smoke and responsive tests with `npm run test:e2e` after
+`npx playwright install chromium`. The dependency lockfile is checked in for
+repeatable installations.
+
+### Progress and assessment semantics
+
+Lessons, challenge successes, project self-checks and earned XP are saved in the
+current browser's local storage. Challenges check answers as data; text entered
+into a challenge is **not** executed. Project step checkboxes are **manual
+self-attestations**, not runtime evidence or safety certification. The example
+ROS commands in project roadmaps must be run separately in a properly configured
+simulation or carefully controlled local environment.
+
+Milestone 0 engineering findings, change boundaries and verification checklist:
+[`docs/M0_AUDIT.md`](docs/M0_AUDIT.md).
 
 ## Publish with GitHub Pages
 

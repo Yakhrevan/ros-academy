@@ -7,35 +7,46 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - name: Test Linux terminal simulator
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run component, curriculum and simulator tests
         run: npm run test
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: Install browser for end-to-end checks
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke and responsive tests
+        run: npm run test:e2e
+      - name: Compile TypeScript and build
+        run: npm run build
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4

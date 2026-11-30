@@ -17,11 +17,14 @@ function loadCompleted(): string[] {
 type Props = {
   onCorrect: (id: string) => void;
   onOpenLesson: (id: string) => void;
+  selectedId?: string | null;
+  onSelectChallenge?: (id: string | null) => void;
 };
 
-export default function ChallengesPage({ onCorrect, onOpenLesson }: Props) {
+export default function ChallengesPage({ onCorrect, onOpenLesson, selectedId, onSelectChallenge }: Props) {
   const [completed, setCompleted] = useState<string[]>(loadCompleted);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [internalActiveId, setInternalActiveId] = useState<string | null>(null);
+  const activeId = selectedId === undefined ? internalActiveId : selectedId;
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [command, setCommand] = useState('');
   const [submitted, setSubmitted] = useState<boolean | null>(null);
@@ -29,12 +32,26 @@ export default function ChallengesPage({ onCorrect, onOpenLesson }: Props) {
   const activeChallenge = challenges.find((item) => item.id === activeId);
 
   useEffect(() => {
+    if (selectedId === undefined) return;
+    // Browser Back/Forward can switch challenge IDs without remounting this page.
+    setSelectedOption(null);
+    setCommand('');
+    setSubmitted(null);
+    setShowHint(false);
+  }, [selectedId]);
+
+  useEffect(() => {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }
     catch { /* The challenges remain usable when local storage is unavailable. */ }
   }, [completed]);
 
+  function selectChallenge(id: string | null) {
+    setInternalActiveId(id);
+    onSelectChallenge?.(id);
+  }
+
   function openChallenge(id: string) {
-    setActiveId(id);
+    selectChallenge(id);
     setSelectedOption(null);
     setCommand('');
     setSubmitted(null);
@@ -53,7 +70,7 @@ export default function ChallengesPage({ onCorrect, onOpenLesson }: Props) {
 
   if (activeChallenge) {
     return <section className="challenge-detail-page">
-      <button className="back-link" onClick={() => setActiveId(null)}><ArrowLeft size={15} /> All challenges</button>
+      <button className="back-link" onClick={() => selectChallenge(null)}><ArrowLeft size={15} /> All challenges</button>
       <div className="page-heading"><span className="eyebrow">PRACTICE · {activeChallenge.level}</span><h1>{activeChallenge.title}</h1>
         <p>This is an interactive assessment using training examples, not a live ROS runtime.</p></div>
       <article className="panel challenge-question-panel">
@@ -85,7 +102,7 @@ export default function ChallengesPage({ onCorrect, onOpenLesson }: Props) {
           <p>{submitted ? activeChallenge.explanation : 'Your answer has not been counted as completed. You can change it and retry.'}</p>
           {submitted && <div className="challenge-result-actions">
             <button className="button-secondary" onClick={() => onOpenLesson(activeChallenge.relatedLessonId)}>Study related lesson <ArrowRight size={14} /></button>
-            <button className="button-secondary" onClick={() => setActiveId(null)}>Choose another challenge</button>
+            <button className="button-secondary" onClick={() => selectChallenge(null)}>Choose another challenge</button>
           </div>}
         </div>}
       </article>

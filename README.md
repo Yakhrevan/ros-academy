@@ -32,6 +32,10 @@ A visual, gamified learning platform designed to teach robotics from Linux funda
 - Four actionable project roadmaps for differential-drive robots, warehouse AMRs, embedded motor integration and drone telemetry. Each has prerequisites, inspection commands, expected evidence and manually checked steps.
 - Accurate progress percentages based on published lessons (including paths with no lessons yet), and continuation to the first unfinished lesson.
 - Modular learning-path, challenge, project and progress components with automated UI and logic tests.
+- Shareable URLs for learning paths, lessons, challenges and project roadmaps, with browser Back/Forward support. GitHub Pages-safe hash routing requires no server redirects.
+- Search across lesson topics, descriptions and learning objectives; filter by course, difficulty and incomplete status. All published lessons are discoverable without a result cap.
+- Keyboard-first features: `/` focuses lesson search, Escape clears search or closes the mobile menu, a skip-to-content control and visible navigation state.
+- Dashboard resume chooses the latest unfinished lesson or next incomplete course item (completed lessons are skipped).
 - GitHub Pages deployment workflow.
 
 ## Curriculum roadmap
@@ -78,6 +82,9 @@ simulation or carefully controlled local environment.
 
 Milestone 0 engineering findings, change boundaries and verification checklist:
 [`docs/M0_AUDIT.md`](docs/M0_AUDIT.md).
+
+Milestone 1 learning UX scope, route examples and verification checklist:
+[`docs/M1_AUDIT.md`](docs/M1_AUDIT.md).
 
 ## Publish with GitHub Pages
 

@@ -218,6 +218,7 @@ test('M3 standard lesson attempts are submitted, persisted and separate from one
 
 test('M3 Linux command check records explicit attempts without marking a lesson complete', async ({ page }) => {
   await page.goto('/ros-academy/#/lesson/linux-files');
+  await page.locator('.lesson-stage-nav').getByRole('button', { name: /Check.*Test your understanding/i }).click();
   const quiz = page.locator('.knowledge-check');
   await expect(quiz.getByText('What does pwd print?')).toBeVisible();
   await quiz.getByRole('button', { name: /All files in the directory/i }).click();

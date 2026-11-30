@@ -1,0 +1,52 @@
+import { lessons, paths } from '../data/curriculum';
+import { challenges } from '../data/challenges';
+import { projects } from '../data/projects';
+
+export type AcademyRoute =
+  | { page: 'dashboard' | 'paths' | 'ros' | 'games' | 'projects' }
+  | { page: 'path'; pathName: string }
+  | { page: 'lesson'; lessonId: string }
+  | { page: 'challenge'; challengeId: string }
+  | { page: 'project'; projectId: string };
+
+export function pathSlug(name: string): string {
+  return name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function canonicalPathName(name: string): string {
+  if (name === 'Programming') return 'Programming for Robotics';
+  if (name === 'Industrial Robotics') return 'Industrial Engineering';
+  return name;
+}
+
+export function routeToHash(route: AcademyRoute): string {
+  switch (route.page) {
+    case 'path': return `#/paths/${pathSlug(canonicalPathName(route.pathName))}`;
+    case 'lesson': return `#/lesson/${encodeURIComponent(route.lessonId)}`;
+    case 'challenge': return `#/games/${encodeURIComponent(route.challengeId)}`;
+    case 'project': return `#/projects/${encodeURIComponent(route.projectId)}`;
+    default: return `#/${route.page}`;
+  }
+}
+
+export function routeFromHash(hash: string): AcademyRoute {
+  const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
+  if (extra) return { page: 'dashboard' };
+  if (!rawId && ['dashboard', 'paths', 'ros', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'ros' | 'games' | 'projects' };
+  }
+  if (!rawId) return { page: 'dashboard' };
+
+  let id: string;
+  try { id = decodeURIComponent(rawId); }
+  catch { return { page: 'dashboard' }; }
+
+  if (page === 'paths') {
+    const path = paths.find((item) => pathSlug(item.name) === id);
+    if (path) return { page: 'path', pathName: path.name };
+  }
+  if (page === 'lesson' && lessons.some((lesson) => lesson.id === id)) return { page: 'lesson', lessonId: id };
+  if (page === 'games' && challenges.some((challenge) => challenge.id === id)) return { page: 'challenge', challengeId: id };
+  if (page === 'projects' && projects.some((project) => project.id === id)) return { page: 'project', projectId: id };
+  return { page: 'dashboard' };
+}

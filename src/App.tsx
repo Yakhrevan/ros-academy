@@ -5,12 +5,15 @@ import { getLinuxCommandOutputs } from "./simulators/linux/commandOutputs";
 import { executeCommand } from "./simulators/linux/executeCommand";
 import LessonCard from "./components/learning/LessonCard";
 import LessonExplorer from "./components/learning/LessonExplorer";
+import LessonJournal from "./components/learning/LessonJournal";
+import StudyDashboard from "./components/learning/StudyDashboard";
 import LinuxCommandLessonPlayer from "./components/learning/LinuxCommandLessonPlayer";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
 import ChallengesPage from "./components/games/ChallengesPage";
 import ProjectsPage from "./components/projects/ProjectsPage";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
 import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
+import { useStudyJournal } from "./hooks/useStudyJournal";
 import {
   Activity,
   ArrowDown,
@@ -29,6 +32,7 @@ import {
   Layers3,
   Menu,
   Network,
+  NotebookPen,
   Play,
   Radio,
   RotateCcw,
@@ -43,6 +47,7 @@ import {
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
+  const { study, storageError, setNote, toggleBookmark, toggleCheckpoint } = useStudyJournal();
   const active = route.page === "path" ? "path-detail"
     : route.page === "lesson" ? "lesson"
     : route.page === "challenge" ? "games"
@@ -323,12 +328,13 @@ function App() {
   const nav = [
     { id: "dashboard", label: "Dashboard", icon: Layers3 },
     { id: "paths", label: "Learning path", icon: GitBranch },
+    { id: "study", label: "My study dashboard", icon: NotebookPen },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -360,6 +366,7 @@ function App() {
         </button>
         <div className="top-links">
           <button onClick={() => go("paths")}>Learn</button>
+          <button onClick={() => go("study")}>My study</button>
           <button onClick={() => go("games")}>Practice</button>
           <button onClick={() => go("projects")}>Projects</button>
         </div>
@@ -846,10 +853,14 @@ function App() {
             <CoursePathDetail
               pathName={selectedPath}
               completed={completed}
+              study={study}
+              onToggleBookmark={toggleBookmark}
               onBack={() => go("paths")}
               onSelectPath={openPath}
               onOpenLesson={openLesson}
             />
+          ) : active === "study" ? (
+            <StudyDashboard completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath}/>
           ) : active === "ros" ? (
             <section>
               <div className="page-heading">
@@ -1285,6 +1296,7 @@ function App() {
                   </button>
                 </div>
               </section>
+              <StudyDashboard compact completed={completed} study={study} onOpenLesson={openLesson} onOpenPath={openPath} onOpenDashboard={() => go("study")}/>
               <section className="course-progress-section">
                 <div className="section-heading">
                   <div>
@@ -1527,6 +1539,17 @@ function App() {
               </div>
             </>
           )}
+          {selected && <LessonJournal
+            key={selected.id}
+            lesson={selected}
+            completed={completed}
+            study={study}
+            storageError={storageError}
+            onNoteChange={setNote}
+            onToggleBookmark={toggleBookmark}
+            onToggleCheckpoint={toggleCheckpoint}
+            onOpenLesson={openLesson}
+          />}
           <footer className="footer">
             <span>ROS ACADEMY</span>
             <span>ROS 2 Humble · Ubuntu 22.04 learning track</span>

@@ -19,6 +19,7 @@ import LinuxServicesPractice from './LinuxServicesPractice';
 import type { Lesson } from '../../types/lesson';
 import type { CommandStep } from '../../types/commandLesson';
 import { commandLessons } from '../../data/commandLessons';
+import { linuxCheckFor } from '../../data/linuxChecks';
 import { executeCommand, type TerminalResult } from '../../simulators/linux/executeCommand';
 
 type Props = {
@@ -31,11 +32,12 @@ type Props = {
   canGoPrevious: boolean;
   canGoNext: boolean;
   onProgressChange: (lessonId: string, practised: string[], passedChecks: string[]) => void;
+  onQuizAttempt?: (lessonId: string, stepId: string, choice: number, correct: boolean) => void;
 };
 
 const INITIAL_CWD = '/home/student';
 
-export default function LinuxCommandLessonPlayer({ lesson, completed, onBack, onComplete, onPreviousLesson, onNextLesson, canGoPrevious, canGoNext, onProgressChange }: Props) {
+export default function LinuxCommandLessonPlayer({ lesson, completed, onBack, onComplete, onPreviousLesson, onNextLesson, canGoPrevious, canGoNext, onProgressChange, onQuizAttempt }: Props) {
   const definition = commandLessons[lesson.id];
   const navigationOrder = ['pwd', 'ls', 'cd-into-workspace', 'ls-workspace', 'cd-src', 'ls-src', 'cd-package', 'cd-back-one', 'cd-back-two', 'cd-home', 'cd-absolute', 'cd-previous', 'cd-wrong-path', 'ls-details'];
   const steps = (definition?.steps ?? []).filter((item) => !['cd-ros2-ws', 'pwd-verify', 'cd-parent'].includes(item.id)).slice().sort((a, b) => {
@@ -178,13 +180,7 @@ export default function LinuxCommandLessonPlayer({ lesson, completed, onBack, on
   }, [lesson.id]);
 
   const step: CommandStep | undefined = steps[stepIndex];
-  const quiz = step ? (step.id === 'pwd'
-    ? { question: 'What does pwd print?', options: ['The current working directory path', 'All files in the directory', 'The Linux user password'], correct: 0, explanation: 'pwd prints the absolute path of the current working directory.' }
-    : step.id.startsWith('cd')
-      ? { question: 'What is the main effect of cd ros2_ws when that folder exists?', options: ['It deletes ros2_ws', 'It changes the shell into ros2_ws', 'It prints every file in ros2_ws'], correct: 1, explanation: 'cd changes the shell’s current working directory; it normally prints no output on success.' }
-      : step.id === 'ls' || step.id === 'ls-details'
-        ? { question: 'What does ls do by itself?', options: ['Moves into the first folder', 'Lists directory entries', 'Changes file permissions'], correct: 1, explanation: 'ls lists directory entries. Options such as -l add details; -a includes hidden entries.' }
-        : { question: 'What is the safest way to verify what a command did?', options: ['Assume it worked if there is no error', 'Run random commands until the output changes', 'Compare the result with the expected state and inspect it'], correct: 2, explanation: 'Compare the output and system state with your prediction; inspect before making further changes.' }) : null;
+  const quiz = step ? linuxCheckFor(step.id) : null;
   const progress = steps.length ? ((stepIndex + 1) / steps.length) * 100 : 0;
   const allChecksPassed = steps.length > 0 && steps.every((item) => passedChecks.includes(item.id));
   const allPracticeCompleted = steps.length > 0 && steps.every((item) => completedSteps.includes(item.id));
@@ -394,7 +390,7 @@ export default function LinuxCommandLessonPlayer({ lesson, completed, onBack, on
           {quiz && <div className="knowledge-check">
             <p className="knowledge-check-question">{quiz.question}</p>
             <div className="knowledge-check-options">{quiz.options.map((option, index) => <button type="button" key={option} disabled={quizSubmitted} className={quizSubmitted && index === quiz.correct ? 'correct' : quizSubmitted && index === quizAnswer ? 'incorrect' : quizAnswer === index ? 'selected' : ''} onClick={() => setQuizAnswer(index)}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
-            {!quizSubmitted ? <button className="button-primary knowledge-check-submit" disabled={quizAnswer === null} onClick={() => { setQuizSubmitted(true); setQuizPassed(quizAnswer === quiz.correct); if (quizAnswer === quiz.correct) setPassedChecks((previous) => previous.includes(step.id) ? previous : [...previous, step.id]); }}>{'Check answer'}</button> : <div className={'knowledge-check-feedback ' + (quizPassed ? 'passed' : 'retry')}><b>{quizPassed ? 'Correct — check passed' : 'Not quite — try again'}</b><p>{quiz.explanation}</p>{!quizPassed && <button className="button-secondary" onClick={() => { setQuizAnswer(null); setQuizSubmitted(false); }}>Try again</button>}</div>}
+            {!quizSubmitted ? <button className="button-primary knowledge-check-submit" disabled={quizAnswer === null} onClick={() => { if (quizAnswer === null) return; const correct = quizAnswer === quiz.correct; setQuizSubmitted(true); setQuizPassed(correct); onQuizAttempt?.(lesson.id, step.id, quizAnswer, correct); if (correct) setPassedChecks((previous) => previous.includes(step.id) ? previous : [...previous, step.id]); }}>{'Check answer'}</button> : <div className={'knowledge-check-feedback ' + (quizPassed ? 'passed' : 'retry')}><b>{quizPassed ? 'Correct — check passed' : 'Not quite — try again'}</b><p>{quiz.explanation}</p>{!quizPassed && <button className="button-secondary" onClick={() => { setQuizAnswer(null); setQuizSubmitted(false); }}>Try again</button>}</div>}
           </div>}
           <div className="command-step-navigation">
             <button className="button-secondary" disabled={stepIndex === 0} onClick={() => chooseStep(stepIndex - 1)}><ArrowLeft size={15}/> Previous command</button>

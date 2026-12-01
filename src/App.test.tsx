@@ -53,4 +53,30 @@ describe('learning UX integration', () => {
     expect(screen.getByText('0 / 22')).toBeTruthy();
     expect(screen.getByText('0 XP')).toBeTruthy();
   });
+
+  it('grades only submitted regular quiz answers, persists retries and keeps XP one-time', async () => {
+    const user = userEvent.setup();
+    window.location.hash = '#/lesson/ros-nodes';
+    const { unmount } = render(<App />);
+    expect(screen.getByText('0 XP')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /The topic name/i }));
+    expect(window.localStorage.getItem('ros-academy:assessment-v1')).toContain('"attempts":[]');
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByText('Not quite. Review the concept.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(screen.getByRole('button', { name: /subscriber node and its callback/i }));
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByText('Correct — here is why')).toBeTruthy();
+    expect(screen.getByText('10 XP')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Practise again' }));
+    await user.click(screen.getByRole('button', { name: /subscriber node and its callback/i }));
+    await user.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByText('10 XP')).toBeTruthy();
+    unmount();
+    window.location.hash = '#/mastery';
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
+    expect(screen.getByText('1 / 22')).toBeTruthy();
+    expect(JSON.parse(window.localStorage.getItem('ros-academy:assessment-v1')!).attempts).toHaveLength(3);
+  });
 });

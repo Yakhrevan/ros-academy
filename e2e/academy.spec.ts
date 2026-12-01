@@ -188,3 +188,70 @@ for (const width of [320, 375, 768]) {
     }
   });
 }
+
+test('M3 standard lesson attempts are submitted, persisted and separate from one-time XP', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/ros-nodes');
+  const quiz = page.locator('.quiz-panel');
+  await quiz.getByRole('button', { name: /The topic name/i }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ros-academy:assessment-v1') || '{"attempts":[]}').attempts.length)).toBe(0);
+  await quiz.getByRole('button', { name: 'Check answer' }).click();
+  await expect(quiz.getByRole('status')).toContainText('Not quite');
+  await quiz.getByRole('button', { name: 'Try again' }).click();
+  await quiz.getByRole('button', { name: /subscriber node and its callback/i }).click();
+  await quiz.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.locator('.xp-pill')).toContainText('10 XP');
+  await quiz.getByRole('button', { name: 'Practise again' }).click();
+  await quiz.getByRole('button', { name: /subscriber node and its callback/i }).click();
+  await quiz.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.locator('.xp-pill')).toContainText('10 XP');
+  await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
+  await expect(page).toHaveURL(/#\/mastery$/);
+  await expect(page.getByRole('heading', { name: 'Mastery & assessment' })).toBeVisible();
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 22');
+  await expect(page.locator('.mastery-stats')).toContainText('On track');
+  await expect(page.locator('.mastery-history li')).toHaveCount(3);
+  await page.reload();
+  await expect(page.locator('.mastery-history li')).toHaveCount(3);
+  await expect(page.locator('.xp-pill')).toContainText('10 XP');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ros-academy:assessment-v1')!).attempts.map((a: { correct: boolean }) => a.correct))).toEqual([false, true, true]);
+});
+
+test('M3 Linux command check records explicit attempts without marking a lesson complete', async ({ page }) => {
+  await page.goto('/ros-academy/#/lesson/linux-files');
+  await page.locator('.lesson-stage-nav').getByRole('button', { name: /Check.*Test your understanding/i }).click();
+  const quiz = page.locator('.knowledge-check');
+  await expect(quiz.getByText('What does pwd print?')).toBeVisible();
+  await quiz.getByRole('button', { name: /All files in the directory/i }).click();
+  await quiz.getByRole('button', { name: 'Check answer' }).click();
+  await expect(quiz).toContainText('Not quite');
+  await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 22');
+  await expect(page.locator('.mastery-stats')).toContainText('Need revision');
+  await expect(page.locator('.mastery-history')).toContainText('Linux check · pwd');
+  await expect(page.locator('.xp-pill')).toContainText('0 XP');
+  await expect(page.locator('.mastery-topics')).not.toContainText('Lesson marked complete');
+});
+
+test('M3 challenge history distinguishes practice from lesson mastery', async ({ page }) => {
+  await page.goto('/ros-academy/#/games/match-concept');
+  await page.getByRole('button', { name: /The topic name/i }).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await page.getByRole('button', { name: /subscription callback in a node/i }).click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
+  await expect(page.locator('.mastery-stats')).toContainText('0 / 22');
+  await expect(page.locator('.mastery-history li')).toHaveCount(2);
+  await expect(page.locator('.mastery-history')).toContainText('2 challenge submissions');
+  await expect(page.locator('.xp-pill')).toContainText('15 XP');
+});
+
+for (const width of [320, 375, 768]) {
+  test(`M3 mastery dashboard and assessment interaction fit ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto('/ros-academy/#/mastery');
+    await expect(page.getByRole('heading', { name: 'Mastery & assessment' })).toBeVisible();
+    await expect(page.getByLabel('Learning path')).toBeVisible();
+    const overflows = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflows).toBe(false);
+  });
+}

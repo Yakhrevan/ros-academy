@@ -3,7 +3,7 @@ import { challenges } from '../data/challenges';
 import { projects } from '../data/projects';
 
 export type AcademyRoute =
-  | { page: 'dashboard' | 'paths' | 'study' | 'ros' | 'games' | 'projects' }
+  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'ros' | 'games' | 'projects' }
   | { page: 'path'; pathName: string }
   | { page: 'lesson'; lessonId: string }
   | { page: 'challenge'; challengeId: string }
@@ -32,8 +32,8 @@ export function routeToHash(route: AcademyRoute): string {
 export function routeFromHash(hash: string): AcademyRoute {
   const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
   if (extra) return { page: 'dashboard' };
-  if (!rawId && ['dashboard', 'paths', 'study', 'ros', 'games', 'projects'].includes(page)) {
-    return { page: page as 'dashboard' | 'paths' | 'study' | 'ros' | 'games' | 'projects' };
+  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'ros', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'ros' | 'games' | 'projects' };
   }
   if (!rawId) return { page: 'dashboard' };
 

@@ -3,6 +3,7 @@ import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLa
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
 
+const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
 function LabPanel({ lab, onPass }: { lab: Lab; onPass: (id: LabId) => void }) {
   const [settings, setSettings] = useState(() => initialSettings(lab));
@@ -41,7 +42,7 @@ function LabPanel({ lab, onPass }: { lab: Lab; onPass: (id: LabId) => void }) {
         <strong className={result.passed ? 'practical-pass' : 'practical-retry'}>{result.passed ? 'Mission passed' : 'Mission not yet passed'}</strong>
         <h3>{result.summary}</h3>
         {result.grid && <div className="practical-grid" role="img" aria-label={'Occupancy grid: ' + result.grid.map(row => [...row].map(c => gridLabels[c]).join(', ')).join('; ')}>
-          {result.grid.flatMap((row,y) => [...row].map((c,x) => <span key={y + ':' + x} className={'cell-' + ({'#':'wall','?':'unknown','*':'path','S':'start','G':'goal','.':'free'}[c] ?? 'free')} aria-hidden="true">{c}</span>))}
+          {result.grid.flatMap((row,y) => [...row].map((c,x) => <span key={y + ':' + x} className={'cell-' + (gridClasses[c] ?? 'free')} aria-hidden="true">{c}</span>))}
         </div>}
         <ol>{result.trace.map((line,index) => <li key={index}>{line}</li>)}</ol>
       </> : <p>Configure the inputs and run the simulation to see the result.</p>}

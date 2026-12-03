@@ -20,11 +20,6 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Trial Vitest 4.1.12 and emit reproducible lockfile candidate
-        if: github.event_name == 'pull_request'
-        run: |
-          npm install --package-lock-only --ignore-scripts --save-dev --save-exact vitest@4.1.12
-          node --input-type=module -e 'import fs from "node:fs"; for (const file of ["package.json","package-lock.json"]) { const b = fs.readFileSync(file).toString("base64"); for(let i=0;i<b.length;i+=3000) console.log("LOCK_CANDIDATE "+file+" "+(i/3000)+" "+b.slice(i,i+3000)); }'
       - name: Install locked dependencies
         run: npm ci
       - name: Report full dependency advisories (including development tools)

@@ -8,6 +8,7 @@ import LessonExplorer from "./components/learning/LessonExplorer";
 import LessonJournal from "./components/learning/LessonJournal";
 import StudyDashboard from "./components/learning/StudyDashboard";
 import MasteryDashboard from "./components/learning/MasteryDashboard";
+import PracticalLabs from "./components/labs/PracticalLabs";
 import LinuxCommandLessonPlayer from "./components/learning/LinuxCommandLessonPlayer";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
 import ChallengesPage from "./components/games/ChallengesPage";
@@ -54,6 +55,7 @@ function App() {
   const { assessment, recordAttempt, storageError: assessmentStorageError } = useAssessmentHistory();
   const active = route.page === "path" ? "path-detail"
     : route.page === "lesson" ? "lesson"
+    : route.page === "lab" ? "labs"
     : route.page === "challenge" ? "games"
     : route.page === "project" ? "projects" : route.page;
   const selected = route.page === "lesson"
@@ -338,11 +340,12 @@ function App() {
     { id: "study", label: "My study dashboard", icon: NotebookPen },
     { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
     { id: "ros", label: "ROS visualizer", icon: Network },
+    { id: "labs", label: "Practical labs", icon: Code2 },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -882,6 +885,8 @@ function App() {
           ) : active === "mastery" ? (
             <MasteryDashboard attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
               onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}/>
+          ) : active === "labs" ? (
+            <PracticalLabs selectedId={route.page === "lab" ? route.labId : null} onSelect={(id) => navigate(id ? { page: "lab", labId: id } : { page: "labs" })}/>
           ) : active === "ros" ? (
             <section>
               <div className="page-heading">

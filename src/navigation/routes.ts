@@ -1,9 +1,12 @@
 import { lessons, paths } from '../data/curriculum';
 import { challenges } from '../data/challenges';
 import { projects } from '../data/projects';
+import { labs } from '../simulators/practicalLabs';
+import type { LabId } from '../simulators/practicalLabs';
 
 export type AcademyRoute =
-  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'ros' | 'games' | 'projects' }
+  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'ros' | 'games' | 'projects' }
+  | { page: 'lab'; labId: LabId }
   | { page: 'path'; pathName: string }
   | { page: 'lesson'; lessonId: string }
   | { page: 'challenge'; challengeId: string }
@@ -21,6 +24,7 @@ export function canonicalPathName(name: string): string {
 
 export function routeToHash(route: AcademyRoute): string {
   switch (route.page) {
+    case 'lab': return `#/labs/${encodeURIComponent(route.labId)}`;
     case 'path': return `#/paths/${pathSlug(canonicalPathName(route.pathName))}`;
     case 'lesson': return `#/lesson/${encodeURIComponent(route.lessonId)}`;
     case 'challenge': return `#/games/${encodeURIComponent(route.challengeId)}`;
@@ -32,8 +36,8 @@ export function routeToHash(route: AcademyRoute): string {
 export function routeFromHash(hash: string): AcademyRoute {
   const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
   if (extra) return { page: 'dashboard' };
-  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'ros', 'games', 'projects'].includes(page)) {
-    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'ros' | 'games' | 'projects' };
+  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'labs', 'ros', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'ros' | 'games' | 'projects' };
   }
   if (!rawId) return { page: 'dashboard' };
 
@@ -44,6 +48,10 @@ export function routeFromHash(hash: string): AcademyRoute {
   if (page === 'paths') {
     const path = paths.find((item) => pathSlug(item.name) === id);
     if (path) return { page: 'path', pathName: path.name };
+  }
+  if (page === 'labs') {
+    const lab = labs.find(item => item.id === id);
+    if (lab) return { page: 'lab', labId: lab.id };
   }
   if (page === 'lesson' && lessons.some((lesson) => lesson.id === id)) return { page: 'lesson', lessonId: id };
   if (page === 'games' && challenges.some((challenge) => challenge.id === id)) return { page: 'challenge', challengeId: id };

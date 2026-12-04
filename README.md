@@ -5,6 +5,7 @@
 [![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-1F6FEB?style=for-the-badge&logo=ros&logoColor=white)](https://docs.ros.org/en/humble/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Robotics Learning](https://img.shields.io/badge/Robotics-Learning%20Platform-2563EB?style=for-the-badge)](https://github.com/Yakhrevan/ros-academy)
+[![Verify and deploy](https://github.com/Yakhrevan/ros-academy/actions/workflows/deploy.yml/badge.svg)](https://github.com/Yakhrevan/ros-academy/actions/workflows/deploy.yml)
 
 **Explore robotics concepts through structured lessons, interactive visualizations, quizzes, and engineering learning paths.**
 
@@ -14,11 +15,19 @@
 
 ---
 
-# ROS Academy — Interactive Robotics Lab
+## Overview
 
 A visual, gamified learning platform designed to teach robotics from Linux fundamentals through ROS 2 internals and industrial engineering.
 
 **Primary learning baseline:** ROS 2 Humble on Ubuntu 22.04.
+
+### Reviewer quick path
+
+1. [Open the learning app](https://yakhrevan.github.io/ros-academy/) and navigate to the Study (`#/study`) or Mastery (`#/mastery`) dashboard.
+2. [Inspect the implementation and evidence matrix](docs/REVIEWER_EVIDENCE.md), including what the browser simulation cannot validate.
+3. Check [automated tests and build runs](https://github.com/Yakhrevan/ros-academy/actions/workflows/deploy.yml), or reproduce the commands in [Run locally](#run-locally).
+
+The quizzes and progress history use browser-local storage. These exercises are not a real ROS 2 runtime, hardware test, or professional certification.
 
 ## What is included in this first release
 

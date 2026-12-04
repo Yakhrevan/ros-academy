@@ -22,6 +22,13 @@ function LabPanel({ lab, onPass }: { lab: Lab; onPass: (id: LabId) => void }) {
       if (next.passed) onPass(lab.id);
     }}>
       <div className="practical-controls">
+        {lab.controls.map(c => <div className="practical-control" key={c.key}>
+          <label htmlFor={`${lab.id}-${c.key}`}>{c.label}</label>
+          <select id={`${lab.id}-${c.key}`} value={settings[c.key]} onChange={event => {
+            setSettings(prev => ({ ...prev, [c.key]: event.target.value }));
+            setResult(null);
+          }}>{c.options.map(option => <option key={option} value={option}>{option}</option>)}</select>
+        </div>)}
         {lab.controls.map(c => <label key={c.key}>{c.label}
           <select value={settings[c.key]} onChange={event => {
             setSettings(prev => ({ ...prev, [c.key]: event.target.value }));

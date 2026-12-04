@@ -19,6 +19,8 @@ The browser routes use hash navigation. On the live app, open the home page firs
 
 ```bash
 npm ci
+npm audit
+npm audit --omit=dev
 npm test
 npx playwright install --with-deps chromium
 npm run test:e2e
@@ -33,6 +35,7 @@ The CI workflow in `.github/workflows/deploy.yml` runs these checks on pull requ
 - [M1 audit](M1_AUDIT.md): navigation, search and learning UX.
 - [M2 audit](M2_AUDIT.md): study, prerequisites, journals and bookmarks.
 - [M3 audit](M3_AUDIT.md): mastery submissions, trust boundaries and validation rules.
+- [M4 audit](M4_AUDIT.md): nine session-only practical browser labs and AMR checklist.
 - [Current CI](https://github.com/Yakhrevan/ros-academy/actions/workflows/deploy.yml): inspect the latest run rather than relying on a static passed-tests claim.
 
 ## Accuracy and privacy notes

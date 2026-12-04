@@ -37,6 +37,8 @@ test('M4 occupancy planning respects unknown cells and displays the computed pat
   await expect(page.getByText('Path found: 6 steps')).toBeVisible();
   await expect(page.getByRole('img',{name:/Occupancy grid:/})).toBeVisible();
 });
+for (const width of [320,375,768,1024,1440]) {
+  test('M4 practical lab layout fits '+width+'px', async ({page}, testInfo) => {
 for (const width of [320,375,768]) {
   test('M4 practical lab layout fits '+width+'px', async ({page}) => {
     await page.setViewportSize({width,height:820});
@@ -44,6 +46,11 @@ for (const width of [320,375,768]) {
     await expect(page.getByRole('heading',{name:'ROS graph debugging'})).toBeVisible();
     await page.getByRole('button',{name:'Run simulation'}).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth+1)).toBe(false);
+    await page.screenshot({ path: testInfo.outputPath(`lab-${width}.png`), fullPage: true });
+    await page.getByRole('button', { name: 'All practical labs' }).click();
+    await expect(page.getByRole('button', { name: 'Open Publisher and subscriber', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth+1)).toBe(false);
+    await page.screenshot({ path: testInfo.outputPath(`catalog-${width}.png`), fullPage: true });
   });
 }
 
@@ -93,4 +100,45 @@ test('M4 all nine labs preserve existing journal, assessment and XP evidence', a
   await expect(page.getByRole('button',{name:'Bookmarked'})).toHaveAttribute('aria-pressed','true');
   await expect(page.getByRole('checkbox',{name:/I can explain the main concept/i})).toBeChecked();
   await expect(page.locator('.xp-pill')).toContainText('10 XP');
+});
+
+test('M4 keyboard controls, reset and history preserve explicit execution', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+  await page.goto('/ros-academy/#/labs');
+  const open = page.getByRole('button', { name: 'Open Publisher and subscriber', exact: true });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  const topic = page.getByRole('combobox', { name: 'Publisher topic', exact: true });
+  const type = page.getByRole('combobox', { name: 'Publisher message type', exact: true });
+  await topic.focus();
+  await page.keyboard.press('End');
+  await expect(topic).toHaveValue('/chatter');
+  await page.keyboard.press('Tab');
+  await expect(type).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(type).toHaveValue('std_msgs/msg/String');
+  await expect(page.getByText('Runs: 0', { exact: true })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Run simulation' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Mission passed', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset configuration' }).click();
+  await expect(topic).toHaveValue('/status');
+  await expect(type).toHaveValue('std_msgs/msg/Int32');
+  await expect(page.getByText('Runs: 0', { exact: true })).toBeVisible();
+  await expect(page.getByText('Mission passed', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('1 / 9 labs passed this session')).toBeVisible();
+  await page.getByRole('button', { name: 'Run simulation' }).click();
+  await expect(page.getByText('Mission not yet passed', { exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/labs$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/#\/labs\/pubsub$/);
+  await expect(topic).toHaveValue('/status');
+  await expect(page.getByText('Runs: 0', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
 });

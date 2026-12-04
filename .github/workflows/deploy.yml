@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Audit production dependencies for high-severity advisories
+        run: npm audit --omit=dev --audit-level=high
       - name: Run component, curriculum and simulator tests
         run: npm run test
       - name: Install browser for end-to-end checks

@@ -1,3 +1,4 @@
+import { WheelSpeedPidLab } from './WheelSpeedPidLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
@@ -80,6 +81,6 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
         <button className="button-secondary" onClick={() => onSelect(lab.id)}>Open {lab.title}</button>
       </article>)}
     </div>}
-    {!selected && <DifferentialDriveLab />}
+    {!selected && <><DifferentialDriveLab /><WheelSpeedPidLab /></>}
   </section>;
 }

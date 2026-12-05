@@ -39,8 +39,6 @@ test('M4 occupancy planning respects unknown cells and displays the computed pat
 });
 for (const width of [320,375,768,1024,1440]) {
   test('M4 practical lab layout fits '+width+'px', async ({page}, testInfo) => {
-for (const width of [320,375,768]) {
-  test('M4 practical lab layout fits '+width+'px', async ({page}) => {
     await page.setViewportSize({width,height:820});
     await page.goto('/ros-academy/#/labs/debug');
     await expect(page.getByRole('heading',{name:'ROS graph debugging'})).toBeVisible();

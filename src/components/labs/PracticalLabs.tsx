@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
+import { AckermannLab } from './AckermannLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
@@ -65,6 +66,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       <h1>Practical ROS 2 labs</h1>
       <p>Configure, simulate, inspect results and retry. These deterministic browser exercises do not run ROS, Gazebo, Nav2, SLAM or real hardware.</p>
     </div>
+    {!selected && <AckermannLab />}
     <div className="panel practical-progress">
       <div><b>{passed.length} / {labs.length} labs passed this session</b><progress value={passed.length} max={labs.length} aria-label="Session lab progress"/></div>
       <div><b>AMR integration exercise: {missionCount} / {mission.length}</b><p>Pass pub/sub, QoS, TF2, navigation and debugging in any order.</p></div>

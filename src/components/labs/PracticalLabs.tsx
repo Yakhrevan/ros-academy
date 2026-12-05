@@ -29,12 +29,6 @@ function LabPanel({ lab, onPass }: { lab: Lab; onPass: (id: LabId) => void }) {
             setResult(null);
           }}>{c.options.map(option => <option key={option} value={option}>{option}</option>)}</select>
         </div>)}
-        {lab.controls.map(c => <label key={c.key}>{c.label}
-          <select value={settings[c.key]} onChange={event => {
-            setSettings(prev => ({ ...prev, [c.key]: event.target.value }));
-            setResult(null);
-          }}>{c.options.map(option => <option key={option} value={option}>{option}</option>)}</select>
-        </label>)}
       </div>
       <div className="practical-actions">
         <button type="submit" className="button-primary">Run simulation</button>

@@ -1,3 +1,4 @@
+import { WaypointTrackingLab } from './WaypointTrackingLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
@@ -81,5 +82,6 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       </article>)}
     </div>}
     {!selected && <DifferentialDriveLab />}
+    {!selected && <WaypointTrackingLab />}
   </section>;
 }

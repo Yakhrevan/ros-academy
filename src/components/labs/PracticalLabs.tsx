@@ -2,6 +2,7 @@ import { WaypointTrackingLab } from './WaypointTrackingLab';
 import { WheelSpeedPidLab } from './WheelSpeedPidLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
+import { YawGyroLab } from './YawGyroLab';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import { LidarLab } from './LidarLab';
@@ -92,6 +93,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
     {!selected && <LidarLab />}
     {!selected && <><DifferentialDriveLab /><WheelSpeedPidLab /></>}
     {!selected && <DifferentialDriveLab />}
+    {!selected && <YawGyroLab />}
     {!selected && <WaypointTrackingLab />}
     {!selected && <WeightedPlannerLab />}
     {!selected && <SweptCollisionLab />}

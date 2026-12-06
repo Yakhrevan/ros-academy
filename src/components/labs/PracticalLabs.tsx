@@ -1,9 +1,12 @@
 import { WaypointTrackingLab } from './WaypointTrackingLab';
+import { WheelSpeedPidLab } from './WheelSpeedPidLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
+import { WeightedPlannerLab } from './WeightedPlannerLab';
+import { SweptCollisionLab } from './SweptCollisionLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
@@ -81,7 +84,10 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
         <button className="button-secondary" onClick={() => onSelect(lab.id)}>Open {lab.title}</button>
       </article>)}
     </div>}
+    {!selected && <><DifferentialDriveLab /><WheelSpeedPidLab /></>}
     {!selected && <DifferentialDriveLab />}
     {!selected && <WaypointTrackingLab />}
+    {!selected && <WeightedPlannerLab />}
+    {!selected && <SweptCollisionLab />}
   </section>;
 }

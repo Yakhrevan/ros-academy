@@ -1,3 +1,4 @@
+import { WaypointTrackingLab } from './WaypointTrackingLab';
 import { WheelSpeedPidLab } from './WheelSpeedPidLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
@@ -85,6 +86,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
     </div>}
     {!selected && <><DifferentialDriveLab /><WheelSpeedPidLab /></>}
     {!selected && <DifferentialDriveLab />}
+    {!selected && <WaypointTrackingLab />}
     {!selected && <WeightedPlannerLab />}
     {!selected && <SweptCollisionLab />}
   </section>;

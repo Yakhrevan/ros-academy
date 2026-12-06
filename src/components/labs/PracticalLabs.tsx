@@ -4,6 +4,7 @@ import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLa
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
 import { SweptCollisionLab } from './SweptCollisionLab';
+import { OccupancyMappingLab } from './OccupancyMappingLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
@@ -83,5 +84,6 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
     </div>}
     {!selected && <DifferentialDriveLab />}
     {!selected && <SweptCollisionLab />}
+    {!selected && <OccupancyMappingLab />}
   </section>;
 }

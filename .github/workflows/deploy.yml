@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    outputs:
+      release-version: ${{ steps.release-version.outputs.version }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +36,9 @@ jobs:
         run: npm run test:e2e
       - name: Compile TypeScript and build
         run: npm run build
+      - name: Record release version
+        id: release-version
+        run: node -p '"version=" + require("./dist/release.json").version' >> "$GITHUB_OUTPUT"
       - name: Verify production assets and browser journeys
         run: npm run test:e2e
         env:
@@ -66,3 +71,22 @@ jobs:
         uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
+  production-smoke:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public release matches the deployment
+        env:
+          RELEASE: ${{ needs.build.outputs.release-version }}
+        run: |
+          test -n "$RELEASE"
+          node scripts/smoke-release.mjs https://yakhrevan.github.io/ros-academy/ "$RELEASE"

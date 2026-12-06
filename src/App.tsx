@@ -8,11 +8,7 @@ import LessonExplorer from "./components/learning/LessonExplorer";
 import LessonJournal from "./components/learning/LessonJournal";
 import StudyDashboard from "./components/learning/StudyDashboard";
 import MasteryDashboard from "./components/learning/MasteryDashboard";
-import PracticalLabs from "./components/labs/PracticalLabs";
-import LinuxCommandLessonPlayer from "./components/learning/LinuxCommandLessonPlayer";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
-import ChallengesPage from "./components/games/ChallengesPage";
-import ProjectsPage from "./components/projects/ProjectsPage";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
 import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
 import { useStudyJournal } from "./hooks/useStudyJournal";
@@ -50,6 +46,12 @@ import {
 } from "lucide-react";
 
 const VirtualWorkspace = lazy(() => import("./features/virtualRos/VirtualWorkspace"));
+
+const PracticalLabs = lazy(() => import("./components/labs/PracticalLabs"));
+const ChallengesPage = lazy(() => import("./components/games/ChallengesPage"));
+const ProjectsPage = lazy(() => import("./components/projects/ProjectsPage"));
+const LinuxCommandLessonPlayer = lazy(() => import("./components/learning/LinuxCommandLessonPlayer"));
+const ReleaseSettings = lazy(() => import("./features/release/ReleaseSettings"));
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
@@ -449,7 +451,8 @@ function App() {
           <div className="sidebar-foot">ROS 2 HUMBLE · UBUNTU 22.04</div>
         </aside>
         <main id="main-content" className="main-content" ref={mainRef} tabIndex={-1}>
-          {selected ? (
+          <Suspense fallback={<p role="status">Loading Academy page…</p>}>
+          {active === "release" ? <ReleaseSettings /> : selected ? (
             selected.phase === "Linux Fundamentals" ? (
               <LinuxCommandLessonPlayer
                 lesson={selected}
@@ -1585,8 +1588,10 @@ function App() {
             onToggleCheckpoint={toggleCheckpoint}
             onOpenLesson={openLesson}
           />}
+          </Suspense>
           <footer className="footer">
             <span>ROS ACADEMY</span>
+            <button className="release-link" onClick={() => navigate({ page: "release" })}>Offline &amp; backup</button>
             <span>ROS 2 Humble · Ubuntu 22.04 learning track</span>
             <span>
               Concept simulations are illustrative, not a live ROS runtime.

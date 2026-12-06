@@ -10,7 +10,8 @@ export type AcademyRoute =
   | { page: 'path'; pathName: string }
   | { page: 'lesson'; lessonId: string }
   | { page: 'challenge'; challengeId: string }
-  | { page: 'project'; projectId: string };
+  | { page: 'project'; projectId: string }
+  | { page: 'release' };
 
 export function pathSlug(name: string): string {
   return name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -35,6 +36,7 @@ export function routeToHash(route: AcademyRoute): string {
 
 export function routeFromHash(hash: string): AcademyRoute {
   const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
+  if (page === 'release' && !rawId && !extra) return { page: 'release' };
   if (extra) return { page: 'dashboard' };
   if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'labs', 'workspace', 'ros', 'games', 'projects'].includes(page)) {
     return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' };

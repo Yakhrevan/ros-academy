@@ -1,0 +1,21 @@
+.vr-workspace{display:grid;gap:14px;min-width:0;color:#203d5d}
+.vr-hero{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;background:#142b3e;color:#fff;border-bottom:4px solid #4dceb9;border-radius:14px;padding:clamp(16px,4vw,30px)}
+.vr-hero h1{font-size:clamp(25px,5vw,42px);margin:8px 0;color:white;line-height:1.12}
+.vr-hero p{margin:0;color:#d5e4ed;max-width:64ch}
+.vr-hero span,.vr-hero b{font-size:11px;color:#96e8d9;letter-spacing:.12em}
+.vr-workspace p,.vr-workspace li{overflow-wrap:anywhere}
+.vr-workspace h2{font-size:19px;margin:0 0 10px}.vr-workspace h3{font-size:15px;margin:12px 0 6px}
+.vr-toolbar,.vr-toolbar nav,.vr-actions,.vr-nodes,.vr-examples,.vr-command{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.vr-toolbar{justify-content:space-between}.vr-grid,.vr-fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.vr-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-bottom:9px}
+.vr-panel{min-width:0;padding:16px}.vr-boundary,.vr-status{margin:0;padding:10px 12px;border-radius:8px;background:#edf5f7}
+.vr-workspace label{font-size:13px;font-weight:650}.vr-nodes label,.vr-actions label{display:inline-flex;align-items:center;gap:5px;min-height:38px}
+.vr-workspace input:not([type=checkbox]),.vr-workspace select,.vr-workspace textarea{display:block;max-width:100%;width:100%;border:1px solid #9fb7c6;border-radius:6px;padding:7px;color:#19344b;background:white;font:inherit}
+.vr-workspace input[type=checkbox]{width:18px;height:18px}.vr-workspace textarea,.vr-workspace pre{font:13px/1.5 monospace}
+.vr-workspace button{min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.vr-workspace button[aria-pressed=true]{color:#07584d;background:#d7eeeb;border-color:#8bc8bd}
+.vr-workspace :focus-visible{outline:2px solid #08746b;outline-offset:2px}
+.vr-workspace pre{background:#152b40;color:#e4eff6;border-radius:8px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.vr-graph{list-style:none;margin:0;padding:0}.vr-graph li{display:grid;grid-template-columns:minmax(85px,auto) 1fr;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.vr-command{align-items:end;margin-top:12px}.vr-command label{flex:1 1 240px}
+.vr-scene{width:100%;max-height:280px;display:block;background:#f2f8fb;border:1px solid #d3e3ee;border-radius:8px}

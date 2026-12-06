@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Lesson } from "./types/lesson";
 import { lessons, paths, phases } from "./data/curriculum";
 import { getLinuxCommandOutputs } from "./simulators/linux/commandOutputs";
@@ -48,6 +48,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
+
+const VirtualWorkspace = lazy(() => import("./features/virtualRos/VirtualWorkspace"));
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
@@ -341,11 +343,12 @@ function App() {
     { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "labs", label: "Practical labs", icon: Code2 },
+    { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "workspace" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -885,6 +888,8 @@ function App() {
           ) : active === "mastery" ? (
             <MasteryDashboard attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
               onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}/>
+          ) : active === "workspace" ? (
+            <Suspense fallback={<p>Loading virtual workspace…</p>}><VirtualWorkspace /></Suspense>
           ) : active === "labs" ? (
             <PracticalLabs selectedId={route.page === "lab" ? route.labId : null} onSelect={(id) => navigate(id ? { page: "lab", labId: id } : { page: "labs" })}/>
           ) : active === "ros" ? (

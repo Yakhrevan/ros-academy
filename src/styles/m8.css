@@ -1,0 +1,21 @@
+.professional-evidence {
+  border: 1px solid #c7d8eb;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+.professional-evidence summary {
+  color: #124987;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 12px 0;
+}
+.professional-evidence summary:focus-visible,
+.lesson-page .body-copy a:focus-visible {
+  outline: 2px solid #176bd6;
+  outline-offset: 4px;
+}
+.lesson-page .body-copy a {
+  color: #124987;
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.18em;
+}

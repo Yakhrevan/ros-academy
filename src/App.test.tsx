@@ -49,8 +49,8 @@ describe('learning UX integration', () => {
     expect(window.location.hash).toBe('#/study');
     expect(screen.getByRole('heading', { name: 'My learning dashboard' })).toBeTruthy();
     expect(screen.getByText('Need to compare actions and services')).toBeTruthy();
-    expect(screen.getByText('1 / 66')).toBeTruthy();
-    expect(screen.getByText('0 / 22')).toBeTruthy();
+    expect(screen.getByText('1 / 126')).toBeTruthy();
+    expect(screen.getByText('0 / 42')).toBeTruthy();
     expect(screen.getByText('0 XP')).toBeTruthy();
   });
 
@@ -76,7 +76,7 @@ describe('learning UX integration', () => {
     window.location.hash = '#/mastery';
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
-    expect(screen.getByText('1 / 22')).toBeTruthy();
+    expect(screen.getByText('1 / 42')).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem('ros-academy:assessment-v1')!).attempts).toHaveLength(3);
   });
 });

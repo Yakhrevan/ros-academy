@@ -563,11 +563,20 @@ function App() {
                       <div className="panel-heading">
                         <span className="step-number">03</span>
                         <div>
-                          <h2>Industrial connection</h2>
-                          <p>Why this knowledge matters on a real robot.</p>
+                          <h2>{selected.practice ? "Apply it in practice" : "Industrial connection"}</h2>
+                          <p>{selected.practice ? "Try the task before checking your evidence." : "Why this knowledge matters on a real robot."}</p>
                         </div>
                       </div>
-                      <p className="body-copy">{selected.industrial}</p>
+                      {selected.practice ? <>
+                        <p className="body-copy">{selected.practice.task}</p>
+                        <details className="professional-evidence" key={selected.id}>
+                          <summary>Check expected evidence</summary>
+                          <p className="body-copy">{selected.practice.evidence}</p>
+                        </details>
+                        <p className="body-copy">
+                          Reference: <a href={selected.practice.reference.url}>{selected.practice.reference.label}</a>
+                        </p>
+                      </> : <p className="body-copy">{selected.industrial}</p>}
                     </article>
                   </div>
                   <div className="stack">

@@ -10,7 +10,7 @@ afterEach(() => cleanup());
 describe('project workshop', () => {
   it('opens a real roadmap with instructions and preserved project steps', async () => {
     render(<ProjectsPage onOpenLesson={vi.fn()} />);
-    expect(screen.getAllByRole('button', { name: /view project roadmap/i })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: /view project roadmap/i })).toHaveLength(11);
     await userEvent.click(screen.getAllByRole('button', { name: /view project roadmap/i })[0]);
     expect(screen.getByText('Model base and wheels')).toBeTruthy();
     expect(screen.getByText('Simulate encoders and odometry')).toBeTruthy();

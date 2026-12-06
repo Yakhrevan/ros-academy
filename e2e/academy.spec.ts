@@ -264,7 +264,7 @@ test('M8 professional curriculum exposes mobile practice evidence without changi
   await page.goto('/ros-academy/#/paths/industrial-engineering');
   await expect(page.getByText('0 of 3 available lessons completed')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Robot safety: risk review and evidence boundaries' })).toBeVisible();
-  await page.locator('.course-roadmap-step').filter({ hasText: 'Robot safety: risk review' })
+  await page.locator('.course-roadmap-step').filter({ has: page.getByRole('heading', { name: 'Robot safety: risk review and evidence boundaries', exact: true }) })
     .getByRole('button', { name: 'Open lesson' }).click();
   await expect(page).toHaveURL(/#\/lesson\/industrial-risk-review$/);
   await expect(page.getByRole('heading', { name: 'Apply it in practice' })).toBeVisible();

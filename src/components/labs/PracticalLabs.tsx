@@ -2,6 +2,7 @@ import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
+import { LidarLab } from './LidarLab';
 import './practicalLabs.css';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
@@ -80,6 +81,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
         <button className="button-secondary" onClick={() => onSelect(lab.id)}>Open {lab.title}</button>
       </article>)}
     </div>}
+    {!selected && <LidarLab />}
     {!selected && <DifferentialDriveLab />}
   </section>;
 }

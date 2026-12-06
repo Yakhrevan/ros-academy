@@ -5,7 +5,7 @@ import { lessonsForPath, normalizeCompletedLessons, progressForPath } from './pr
 describe('learning path progress', () => {
   it('maps roadmap labels to actual lesson phases', () => {
     expect(lessonsForPath('Programming for Robotics', lessons).map((lesson) => lesson.id)).toContain('python');
-    expect(lessonsForPath('Industrial Engineering', lessons)).toEqual([]);
+    expect(lessonsForPath('Industrial Engineering', lessons).map((lesson) => lesson.id)).toContain('industrial-risk-review');
   });
 
   it('counts actual lessons, not aspirational roadmap counts', () => {
@@ -18,13 +18,13 @@ describe('learning path progress', () => {
 
   it('ignores duplicate completions and chooses the first unfinished lesson', () => {
     const progress = progressForPath('ROS 2 Core', lessons, ['ros-nodes', 'ros-nodes']);
-    expect(progress).toMatchObject({ total: 2, done: 1, percent: 50, next: expect.objectContaining({ id: 'services' }) });
+    expect(progress).toMatchObject({ total: 3, done: 1, percent: 33, next: expect.objectContaining({ id: 'services' }) });
   });
 
   it('reports completed and empty paths accurately', () => {
     const allIds = lessonsForPath('ROS 2 Core', lessons).map((lesson) => lesson.id);
-    expect(progressForPath('ROS 2 Core', lessons, allIds)).toMatchObject({ done: 2, total: 2, percent: 100, next: null });
-    expect(progressForPath('Industrial Engineering', lessons, allIds)).toMatchObject({ done: 0, total: 0, percent: 0, next: null });
+    expect(progressForPath('ROS 2 Core', lessons, allIds)).toMatchObject({ done: 3, total: 3, percent: 100, next: null });
+    expect(progressForPath('Empty fixture path', lessons, allIds)).toMatchObject({ done: 0, total: 0, percent: 0, next: null });
   });
 
   it('normalizes saved progress and preserves only valid unique IDs', () => {

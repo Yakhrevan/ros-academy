@@ -5,7 +5,7 @@ import { labs } from '../simulators/practicalLabs';
 import type { LabId } from '../simulators/practicalLabs';
 
 export type AcademyRoute =
-  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' }
+  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' }
   | { page: 'lab'; labId: LabId }
   | { page: 'path'; pathName: string }
   | { page: 'lesson'; lessonId: string }
@@ -36,8 +36,8 @@ export function routeToHash(route: AcademyRoute): string {
 export function routeFromHash(hash: string): AcademyRoute {
   const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
   if (extra) return { page: 'dashboard' };
-  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'labs', 'workspace', 'ros', 'games', 'projects'].includes(page)) {
-    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' };
+  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'coach', 'labs', 'workspace', 'ros', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' };
   }
   if (!rawId) return { page: 'dashboard' };
 

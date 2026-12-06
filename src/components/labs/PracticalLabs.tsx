@@ -1,9 +1,17 @@
+import { WaypointTrackingLab } from './WaypointTrackingLab';
+import { WheelSpeedPidLab } from './WheelSpeedPidLab';
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
+import { YawGyroLab } from './YawGyroLab';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import { UltrasonicLab } from './UltrasonicLab';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
+import { LidarLab } from './LidarLab';
 import './practicalLabs.css';
+import { AckermannLab } from './AckermannLab';
+import { MecanumDriveLab } from './MecanumDriveLab';
+import { WeightedPlannerLab } from './WeightedPlannerLab';
+import { SweptCollisionLab } from './SweptCollisionLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
@@ -66,11 +74,13 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       <h1>Practical ROS 2 labs</h1>
       <p>Configure, simulate, inspect results and retry. These deterministic browser exercises do not run ROS, Gazebo, Nav2, SLAM or real hardware.</p>
     </div>
+    {!selected && <AckermannLab />}
     <div className="panel practical-progress">
       <div><b>{passed.length} / {labs.length} labs passed this session</b><progress value={passed.length} max={labs.length} aria-label="Session lab progress"/></div>
       <div><b>AMR integration exercise: {missionCount} / {mission.length}</b><p>Pass pub/sub, QoS, TF2, navigation and debugging in any order.</p></div>
       <p>Session-only results; leaving the workspace or reloading resets them. No XP, course completion, or M3 mastery evidence is awarded.</p>
     </div>
+    {!selected && <MecanumDriveLab />}
     {selected ? <>
       <button className="button-secondary practical-back" onClick={() => onSelect(null)}>All practical labs</button>
       <LabPanel key={selected.id} lab={selected} onPass={id => setPassed(prev => prev.includes(id) ? prev : [...prev,id])}/>
@@ -81,7 +91,13 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
         <button className="button-secondary" onClick={() => onSelect(lab.id)}>Open {lab.title}</button>
       </article>)}
     </div>}
+    {!selected && <LidarLab />}
+    {!selected && <><DifferentialDriveLab /><WheelSpeedPidLab /></>}
     {!selected && <DifferentialDriveLab />}
     {!selected && <UltrasonicLab />}
+    {!selected && <YawGyroLab />}
+    {!selected && <WaypointTrackingLab />}
+    {!selected && <WeightedPlannerLab />}
+    {!selected && <SweptCollisionLab />}
   </section>;
 }

@@ -1,3 +1,5 @@
+import { expandedProjects } from './expandedProjects';
+
 export type ProjectStep = {
   id: string;
   title: string;
@@ -62,4 +64,5 @@ export const projects: readonly AcademyProject[] = [
       { id: 'failsafe', title: 'Test lost-link behavior', goal: 'Inject a simulated command-link loss and document which controller owns safe recovery.', inspectCommands: ['ros2 topic echo /diagnostics --once'], expectedEvidence: 'A simulated fault trace showing a defined safe-state transition.' },
     ],
   },
+  ...expandedProjects,
 ];

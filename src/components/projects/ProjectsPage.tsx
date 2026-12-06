@@ -1,3 +1,5 @@
+import { ProjectEvidenceBench } from './ProjectEvidenceBench';
+import { hasEvidence } from '../../data/projectEvidence';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Cpu, ShieldCheck } from 'lucide-react';
 import { projects } from '../../data/projects';
@@ -59,6 +61,7 @@ export default function ProjectsPage({ onOpenLesson, selectedId, onSelectProject
           <button className="button-secondary" key={lessonId} onClick={() => onOpenLesson(lessonId)}>
             {lessonId.replace(/-/g, ' ')} <ArrowRight size={14}/></button>)}</div>
       </div>
+      {hasEvidence(activeProject.id) && <ProjectEvidenceBench key={activeProject.id} id={activeProject.id} />}
       <div className="project-step-list">{activeProject.steps.map((step, index) => <article className="panel project-step" key={step.id}>
         <div className="panel-heading"><span className="step-number">{String(index + 1).padStart(2, '0')}</span>
           <div><h2>{step.title}</h2><p>{step.goal}</p></div></div>
@@ -77,7 +80,7 @@ export default function ProjectsPage({ onOpenLesson, selectedId, onSelectProject
 
   return <section><div className="page-heading"><span className="eyebrow">BUILD TO LEARN</span>
     <h1>Robot <span className="gradient-text">Workshop</span></h1>
-    <p>Progress from isolated concepts to complete robot systems. Open a roadmap for real implementation steps, evidence and prerequisites.</p></div>
+    <p>Ten M7 project benches plus the original drone telemetry track. Open a roadmap to compare nominal and fault evidence before you build.</p></div>
     <div className="project-grid">{projects.map((project) => <article className="panel project-card" key={project.id}>
       <div className="project-art" aria-hidden="true">{project.icon}</div><span className="eyebrow">{project.level}</span>
       <h3>{project.title}</h3><p>{project.desc}</p>

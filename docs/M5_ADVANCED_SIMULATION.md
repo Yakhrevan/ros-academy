@@ -3,8 +3,9 @@
 ## Iteration acceptance
 
 - [x] M5.1: deterministic ideal differential-drive velocity, pose, and trajectory; browser input, reset, keyboard and mobile coverage in PR #22.
-- [ ] M5.2: virtual encoder ticks and estimated odometry vs ideal pose; signed reverse ticks, bounded inputs, error readout, keyboard and mobile end-to-end regression. Source implementation is in review; check the PR's exact CI before marking complete.
-- [ ] Differential-drive feedback and path tracking (including bounded PID).
+- [x] M5.2: virtual encoder ticks and estimated odometry vs ideal pose; signed reverse ticks, bounded inputs, error readout, keyboard and mobile end-to-end regression. PR #23 merged and main CI passed.
+- [ ] M5.3: one-wheel speed feedback vs open loop with a fixed-step plant, bounded PID and load rejection; verify exact PR checks.
+- [ ] Differential-drive path tracking using pose and heading error.
 - [ ] Mecanum and Ackermann kinematics examples.
 - [ ] Virtual IMU, LiDAR and ultrasonic sensing, collision and occupancy modelling.
 - [ ] A* and Dijkstra comparisons, and integrated navigation exercises.
@@ -14,3 +15,7 @@
 Per-wheel cumulative angle is sampled at 41 deterministic times and rounded to the nearest signed whole tick (ties away from zero). Consecutive count differences are converted into wheel displacements, then integrated as constant-curvature segments. The ideal no-slip analytic trajectory stays unchanged as a reference. The plot uses a common auto-scaled coordinate frame for both traces; position error is Euclidean distance and heading is unwrapped. Sampling, quantization and path integration are separate from real sensor calibration, slip, noise, timing jitter or feedback; none of those are simulated here.
 
 The lab does not run ROS, contact a device, or record progress, grades or XP.
+
+## M5.3 model boundary
+
+A first-order wheel drives toward its load-adjusted equilibrium with a 0.35 s time constant. The 50 ms sample uses exact first-order decay. Both runs share the same feedforward, plant and step load; PID adds feedback with derivative-on-measurement and conditional integration under saturation. Effort is normalized to [0, 1]. This is not a motor electrical model, real-time controller or hardware tuning recipe.

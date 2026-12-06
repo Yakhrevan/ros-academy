@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
+import { WeightedPlannerLab } from './WeightedPlannerLab';
 import { SweptCollisionLab } from './SweptCollisionLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
@@ -82,6 +83,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       </article>)}
     </div>}
     {!selected && <DifferentialDriveLab />}
+    {!selected && <WeightedPlannerLab />}
     {!selected && <SweptCollisionLab />}
   </section>;
 }

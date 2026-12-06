@@ -1,0 +1,5 @@
+# M5.12: A* versus Dijkstra
+
+Both searches use the same fixed start/goal, static 7×5 grid, nonnegative entry costs and four Manhattan neighbors. The start cell costs nothing, while a destination cell costs 1 (free), 5 (rough), or 3 (unknown if allowed). Walls and default unknown cells are blocked. Dijkstra prioritizes accumulated cost; A* adds Manhattan distance multiplied by the least legal entry cost. Each step changes Manhattan distance by at most one and costs at least that much, so the heuristic is consistent for this model. See the [original A* paper](https://doi.org/10.1109/TSSC.1968.300136).
+
+Ties use increasing row-major cell index, and the first equal-cost predecessor is kept. The expansion metric counts unique settled cells, including the goal on success. The weighted aisle illustrates a longer, cheaper path and potentially fewer search expansions; the unknown gate deliberately has no path unless unknown space is allowed. This is illustrative, not a claim about all maps, real-world driving on unknown cells, real ROS, or runtime speed. The lab records no learner data or progress.

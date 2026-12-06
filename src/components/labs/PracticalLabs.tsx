@@ -1,6 +1,7 @@
 import { DifferentialDriveLab } from './DifferentialDriveLab';
 import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
+import { UltrasonicLab } from './UltrasonicLab';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
 
@@ -81,5 +82,6 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       </article>)}
     </div>}
     {!selected && <DifferentialDriveLab />}
+    {!selected && <UltrasonicLab />}
   </section>;
 }

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 Mecanum teaches strafe wheel signs and supports keyboard edits and reset', async ({page}) => {
   await page.setViewportSize({width:375,height:820});
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Mecanum drive', exact: true }).click();
   const lab = page.getByRole('region',{name:'Mecanum drive kinematics'});
   await lab.getByRole('button',{name:'Simulate Mecanum'}).click();
   await expect(lab.getByText(/Wheel speeds/)).toContainText('FL -4.000, FR 4.000, RL 4.000, RR -4.000');

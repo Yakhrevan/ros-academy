@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 LiDAR separates range-limit hits from no return on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: 2D LiDAR', exact: true }).click();
   const lab = page.getByRole('region', { name: '2D LiDAR scan lab' });
   const status = lab.getByRole('status');
   await expect(status).toContainText('Forward beam: 3.00 m');

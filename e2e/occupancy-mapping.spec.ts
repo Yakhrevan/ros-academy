@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 occupancy mapping reveals occluded cells from a second viewpoint on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Occupancy mapping', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Occupancy mapping lab' });
   const status = lab.getByRole('status');
   await expect(status).toHaveText('0 free · 0 occupied · 45 unknown');

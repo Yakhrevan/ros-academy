@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 swept square detects a missed obstacle and keyboard-adjustable clearance', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Swept collision', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Swept collision lab' });
   const status = lab.getByRole('status');
   await expect(status).toHaveText('Endpoints: clear. Swept route: contact at 30% of the route.');

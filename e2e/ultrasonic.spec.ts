@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 ultrasonic cone and timeout respond to keyboard on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Ultrasonic echo', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Ultrasonic echo lab' });
   const status = lab.getByRole('status');
   await expect(status).toContainText('Range: 1.20 m · Echo: 7.00 ms');

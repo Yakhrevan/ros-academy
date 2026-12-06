@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 Ackermann changes steering with keyboard and resets without affecting M4', async ({page}) => {
   await page.setViewportSize({width:375,height:820});
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Ackermann steering', exact: true }).click();
   const lab = page.getByRole('region',{name:'Ackermann steering geometry'});
   const steering = lab.getByRole('slider',{name:'Steering angle (degrees)',exact:true});
   await lab.getByRole('button',{name:'Simulate Ackermann'}).click();

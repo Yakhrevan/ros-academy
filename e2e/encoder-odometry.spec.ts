@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 encoder resolution changes the estimate, not the ideal reference', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Differential drive & odometry', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Differential-drive kinematics' });
   const resolution = lab.getByRole('combobox', { name: 'Encoder ticks per revolution' });
   await resolution.selectOption('8');

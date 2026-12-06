@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 drive responds to keyboard inputs without changing M4 progress', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Differential drive & odometry', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Differential-drive kinematics' });
   await expect(lab).toBeVisible();
   const progress = page.getByLabel('Session lab progress');

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { evaluateLab, initialSettings, labs } from '../../simulators/practicalLabs';
 import type { Lab, LabId, Result } from '../../simulators/practicalLabs';
 import './practicalLabs.css';
+import { MecanumDriveLab } from './MecanumDriveLab';
 import { WeightedPlannerLab } from './WeightedPlannerLab';
 import { SweptCollisionLab } from './SweptCollisionLab';
 
@@ -74,6 +75,7 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
       <div><b>AMR integration exercise: {missionCount} / {mission.length}</b><p>Pass pub/sub, QoS, TF2, navigation and debugging in any order.</p></div>
       <p>Session-only results; leaving the workspace or reloading resets them. No XP, course completion, or M3 mastery evidence is awarded.</p>
     </div>
+    {!selected && <MecanumDriveLab />}
     {selected ? <>
       <button className="button-secondary practical-back" onClick={() => onSelect(null)}>All practical labs</button>
       <LabPanel key={selected.id} lab={selected} onPass={id => setPassed(prev => prev.includes(id) ? prev : [...prev,id])}/>

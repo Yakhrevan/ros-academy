@@ -1,0 +1,5 @@
+# M5.10: Swept collision and clearance
+
+The exact model for this exercise is an axis-aligned square footprint translated along a straight line, with static axis-aligned rectangular obstacles. Let h be the square's half-width. Expand each rectangle by h along each axis. The robot touches or overlaps an obstacle exactly when its centre enters that closed expanded rectangle. Clip the centre segment over the finite interval [0, 1] and report the earliest contact fraction, distinct from no contact. Edge or corner tangency counts as contact, including at the start or finish.
+
+The default route starts and finishes outside the expanded region but crosses it. Sampling only endpoints misses the obstacle. [Box2D's collision documentation](https://box2d.org/documentation/md_collision.html) discusses this broader tunnelling problem; the lab does not use Box2D or simulate rotational sweeps, braking, responses, dynamics, or real hardware. The shaded rectangle on the plot is the swept area for the horizontal route presented in the UI. No learner data or progress is written.

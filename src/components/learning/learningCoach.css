@@ -22,3 +22,9 @@
 .learning-coach :is(button,input,select,summary,article):focus-visible{outline:2px solid #17599d;outline-offset:3px}
 .coach-disclaimer{margin:0;font-size:12px}
 @media(max-width:760px){.coach-hero{align-items:stretch;flex-direction:column}.coach-grid,.coach-metrics{grid-template-columns:minmax(0,1fr)}}
+/* Prevent long labels and native select intrinsic widths expanding the page grid. */
+.learning-coach{width:100%;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.coach-hero > *, .coach-list > li, .coach-choice > span{min-width:0}
+.coach-hero select{min-width:0;width:100%}
+.learning-coach button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.learning-coach button svg{flex:none}

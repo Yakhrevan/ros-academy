@@ -31,7 +31,16 @@ test('M9 revises a practical trace, distinguishes hint use, and preserves legacy
   await assessment.getByRole('button', { name: 'Score case' }).click();
   await expect(assessment.getByRole('status')).toContainText('Correct without hint.');
   await expect(assessment.getByRole('button', { name: 'Practical trace · Independent' })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 820 });
+    const layout = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      overflow: [...document.querySelectorAll('.learning-coach *')]
+        .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+        .map((element) => element.tagName + '.' + element.className).slice(0, 6),
+    }));
+    expect(layout.width, JSON.stringify(layout)).toBeLessThanOrEqual(width + 1);
+  }
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem('ros-academy:dashboard-progress')!));
   expect(after).toMatchObject({ completed: ['ros-nodes'], xp: 20 });
   await page.getByRole('button', { name: /Open Embedded motor bridge/i }).click();

@@ -1,0 +1,7 @@
+.mapping-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mapping-grid{width:100%;max-width:450px;border-spacing:3px;table-layout:fixed}
+.mapping-grid td{text-align:center;height:30px;font-size:13px;font-weight:700;border:1px solid #a9bbcc;border-radius:4px}
+.mapping-unknown{background:#e5ecf3;color:#374b60}
+.mapping-free{background:#d5efd9;color:#24533b}
+.mapping-occupied{background:#394c65;color:white}
+.mapping-lab :focus-visible{outline:2px solid #2463b0;outline-offset:2px}

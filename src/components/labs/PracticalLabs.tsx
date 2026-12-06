@@ -12,6 +12,7 @@ import { AckermannLab } from './AckermannLab';
 import { MecanumDriveLab } from './MecanumDriveLab';
 import { WeightedPlannerLab } from './WeightedPlannerLab';
 import { SweptCollisionLab } from './SweptCollisionLab';
+import { OccupancyMappingLab } from './OccupancyMappingLab';
 
 const gridClasses: Record<string, string> = { '#':'wall', '?':'unknown', '*':'path', S:'start', G:'goal', '.':'free' };
 const gridLabels: Record<string, string> = { S: 'Start', G: 'Goal', '#': 'Occupied', '?': 'Unknown', '*': 'Path', '.': 'Free' };
@@ -99,5 +100,6 @@ export default function PracticalLabs({ selectedId, onSelect }: { selectedId: La
     {!selected && <WaypointTrackingLab />}
     {!selected && <WeightedPlannerLab />}
     {!selected && <SweptCollisionLab />}
+    {!selected && <OccupancyMappingLab />}
   </section>;
 }

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 yaw gyro shows bias drift at rest and can be reset by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Yaw gyro', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Yaw gyro drift lab' });
   const status = lab.getByRole('status');
   await expect(status).toHaveText(/True yaw: 0\.00°.*Estimated yaw: 12\.00°.*Drift: 12\.00°/);

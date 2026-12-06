@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 tracks a loop, reports progress and resets without touching M4', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Waypoint tracking', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Differential-drive waypoint tracking' });
   await lab.getByRole('combobox', { name: 'Route', exact: true }).selectOption('loop');
   await lab.getByRole('combobox', { name: 'Starting heading' }).selectOption('90');

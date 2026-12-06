@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('M5 PID comparison runs, invalidates on keyboard changes, and resets without changing M4 progress', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 820 });
   await page.goto('/ros-academy/#/labs');
+  await page.getByRole('button', { name: 'Open simulation: Wheel-speed PID', exact: true }).click();
   const lab = page.getByRole('region', { name: 'Wheel-speed PID feedback' });
   const target = lab.getByRole('slider', { name: 'Target speed (rad/s)', exact: true });
   await expect(target).toHaveValue('6');

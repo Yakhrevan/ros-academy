@@ -1,0 +1,5 @@
+# M5.6 Ackermann steering
+
+The ideal rear-axle bicycle model uses signed speed and rear-axle curvature tan(steering)/wheelbase (see [MathWorks bicycle kinematics equations](https://www.mathworks.com/help/robotics/ug/mobile-robot-kinematics-equations.html)). The associated Ackermann front-wheel angles share the same turn center after accounting for fixed track width. Positive steering and positive speed yield counterclockwise yaw; reversing under the same steering reverses yaw. Zero steering has an unbounded turning radius. With zero speed, the wheels can steer but the pose cannot rotate in place.
+
+The UI exposes a bounded steering angle, signed speed and wheelbase. It shows the radius at the center of the rear axle, not the swept clearance of the body; the latter is not simulated. Acceptance: straight/reverse/turn, angle symmetry, zero speed, minimum radius, analytic arc, invalid bounds, keyboard/mobile layout, and unchanged M4 progress. Check the exact PR's hosted browser CI. No ROS or hardware, dynamics, collision check, or storage changes.

@@ -23,7 +23,7 @@ test('challenge grading, persistence and navigation work in browser', async ({ p
 test('project roadmap opens and manual checklist persists across reload', async ({ page }) => {
   await page.goto('/ros-academy/');
   await page.locator('.sidebar').getByRole('button', { name: 'Projects', exact: true }).click();
-  await expect(page.getByRole('button', { name: /View project roadmap/i })).toHaveCount(4);
+  await expect(page.getByRole('button', { name: /View project roadmap/i })).toHaveCount(11);
   await page.getByRole('button', { name: /View project roadmap/i }).first().click();
   await expect(page.getByRole('heading', { name: /Differential-drive robot/i })).toBeVisible();
   await expect(page.getByText(/check_urdf robot.urdf/)).toBeVisible();

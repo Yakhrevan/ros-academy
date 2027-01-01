@@ -1,0 +1,20 @@
+services:
+  ros2-humble-agent:
+    build:
+      context: .
+      args:
+        ROS_DISTRO: humble
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      ROS_ACADEMY_AGENT_HOST: "0.0.0.0"
+      ROS_ACADEMY_AGENT_PORT: "8765"
+      ROS_ACADEMY_AGENT_TOKEN: "${ROS_ACADEMY_AGENT_TOKEN:-}"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    read_only: false
+    security_opt:
+      - no-new-privileges:true

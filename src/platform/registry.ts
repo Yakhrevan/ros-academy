@@ -28,9 +28,9 @@ export const ACADEMY_PILLARS: readonly PillarDescriptor[] = [
     category: 'core',
     defaultTier: 'browser-sim',
     status: 'active',
-    routeHash: '#/workspace',
-    summary: 'ROS 2 workspace inspector, node/topic graph, CLI simulator, and upcoming Monaco + colcon IDE.',
-    capabilities: ['Virtual ROS graph', 'Topic & QoS inspector', 'Service/action caller', 'CLI simulator'],
+    routeHash: '#/ide',
+    summary: 'Multi-file ROS 2 package IDE with C++/Python/URDF static validation, plus Virtual ROS 2 workspace.',
+    capabilities: ['Multi-file ROS 2 IDE', 'package.xml & CMake checks', 'URDF/Xacro validation', 'Workspace export'],
     milestone: 'M15–M16',
   },
   {

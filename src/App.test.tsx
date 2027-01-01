@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { lessons } from './data/curriculum';
 
 beforeEach(() => { window.localStorage.clear(); window.location.hash = ''; });
 afterEach(() => { cleanup(); window.location.hash = ''; });
@@ -15,7 +16,7 @@ describe('learning UX integration', () => {
     expect(screen.getByRole('heading', { name: /Nodes, topics & message flow/ })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /^Programming$/ }));
     expect(window.location.hash).toBe('#/paths/programming-for-robotics');
-    expect(screen.getByRole('heading', { name: 'Programming for Robotics' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Programming for Robotics' })).toBeTruthy();
   });
 
   it('keeps keyboard focus on the global search while navigating to results', async () => {
@@ -26,7 +27,7 @@ describe('learning UX integration', () => {
     await user.type(search, 'qos');
     expect(window.location.hash).toBe('#/paths');
     expect(document.activeElement).toBe(search);
-    expect(screen.getByRole('heading', { name: 'DDS discovery & QoS' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'DDS discovery & QoS' })).toBeTruthy();
   });
 
   it('resumes the next unfinished lesson when the recent lesson is complete', async () => {
@@ -49,8 +50,8 @@ describe('learning UX integration', () => {
     expect(window.location.hash).toBe('#/study');
     expect(screen.getByRole('heading', { name: 'My learning dashboard' })).toBeTruthy();
     expect(screen.getByText('Need to compare actions and services')).toBeTruthy();
-    expect(screen.getByText('1 / 126')).toBeTruthy();
-    expect(screen.getByText('0 / 42')).toBeTruthy();
+    expect(screen.getByText(`1 / ${lessons.length * 3}`)).toBeTruthy();
+    expect(screen.getByText(`0 / ${lessons.length}`)).toBeTruthy();
     expect(screen.getByText('0 XP')).toBeTruthy();
   });
 
@@ -75,8 +76,8 @@ describe('learning UX integration', () => {
     unmount();
     window.location.hash = '#/mastery';
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
-    expect(screen.getByText('1 / 42')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
+    expect(screen.getByText(`1 / ${lessons.length}`)).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem('ros-academy:assessment-v1')!).attempts).toHaveLength(3);
   });
 });

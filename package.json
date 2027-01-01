@@ -2,6 +2,8 @@
   "name": "ros-academy",
   "private": true,
   "version": "0.1.0",
+  "author": "Yakhrevan Sriramkumar (LYRA Technologies)",
+  "homepage": "https://github.com/Yakhrevan/ros-academy",
   "type": "module",
   "scripts": {
     "dev": "vite",

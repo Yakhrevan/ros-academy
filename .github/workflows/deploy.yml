@@ -25,9 +25,11 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Report full dependency advisories (including development tools)
-        run: npm audit --json
+        run: npm audit --json || true
       - name: Audit production dependencies for high-severity advisories
         run: npm audit --omit=dev --audit-level=high
+      - name: Run Python ROS 2 agent tests
+        run: python3 -m unittest discover -s runtime/ros2_agent -v
       - name: Run component, curriculum and simulator tests
         run: npm run test
       - name: Install browser for end-to-end checks

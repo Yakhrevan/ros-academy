@@ -37,11 +37,11 @@ export default function VirtualWorkspace(){
   const activeEdges=tfEdges(s);
   const poseTransform=`translate(${s.pose.x*38},${-s.pose.y*38}) rotate(${-s.pose.yaw*180/Math.PI})`;
   return <section className="vr-workspace">
-    <header className="vr-hero">
+    <div className="vr-hero">
       <div><span>M06 / DEVELOPMENT WORKSPACE</span><h1>Virtual ROS 2 Workspace</h1>
       <p>Operate a small warehouse robot graph. Watch the same session change across the graph, visualizer, editors and terminal.</p></div>
       <b>SIMULATION ONLY</b>
-    </header>
+    </div>
     <p className="vr-boundary">No ROS processes, DDS network, shell, or hardware. Closing the workspace discards this session; your learning data is unchanged.</p>
     <div className="vr-toolbar"><nav aria-label="Workspace view">
       {views.map(v=><button key={v} type="button" className="button-secondary" aria-pressed={view===v} onClick={()=>setView(v)}>{v}</button>)}

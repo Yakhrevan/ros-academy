@@ -54,11 +54,11 @@ export function M5Workspace() {
     setLab(name);
   }
   return <section className="m5-workspace" aria-labelledby="m5-title">
-    <header className="m5-banner">
+    <div className="m5-banner">
       <div><span>MODULE 05 / SIMULATION</span><h2 id="m5-title">Robot Simulation Studio</h2>
       <p>Start with one subsystem. Bring motion, sensing and planning together in the warehouse mission.</p></div>
       <div className="m5-banner-meta"><b>12 LABS</b><span>BROWSER SIMULATION</span></div>
-    </header>
+    </div>
     {!choice && <section className="m5-model" aria-label="Industrial AMR model">
       <div><span className="m5-model-kicker">WAREHOUSE AMR / REFERENCE MODEL</span>
         <h3>Meet the studio robot</h3>

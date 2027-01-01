@@ -4,9 +4,11 @@ import { lessons } from './curriculum';
 
 describe('project roadmaps', () => {
   it('keeps all four original workshop projects with actionable steps', () => {
-    expect(projects.map((project) => project.title)).toEqual([
+    expect(projects.slice(0, 4).map((project) => project.title)).toEqual([
       'Differential-drive robot', 'Warehouse AMR', 'Embedded motor bridge', 'Drone telemetry pipeline',
     ]);
+    expect(projects).toHaveLength(11);
+    expect(new Set(projects.map(p => p.id)).size).toBe(11);
     for (const project of projects) {
       expect(project.steps).toHaveLength(3);
       expect(new Set(project.steps.map((step) => step.id)).size).toBe(3);

@@ -36,6 +36,7 @@ import {
   Network,
   NotebookPen,
   ClipboardCheck,
+  Compass,
   Play,
   Radio,
   RotateCcw,
@@ -48,6 +49,7 @@ import {
   Zap,
 } from "lucide-react";
 
+const LearningCoach = lazy(() => import("./components/learning/LearningCoach"));
 const VirtualWorkspace = lazy(() => import("./features/virtualRos/VirtualWorkspace"));
 
 const PracticalLabs = lazy(() => import("./components/labs/PracticalLabs"));
@@ -348,6 +350,7 @@ function App() {
     { id: "paths", label: "Learning path", icon: GitBranch },
     { id: "study", label: "My study dashboard", icon: NotebookPen },
     { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
+    { id: "coach", label: "Learning coach", icon: Compass },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "math", label: "Math & kinematics", icon: Atom },
     { id: "labs", label: "Practical labs", icon: Code2 },
@@ -357,6 +360,7 @@ function App() {
   ];
   const go = (id: string) => {
     if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "workspace" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -579,11 +583,20 @@ function App() {
                       <div className="panel-heading">
                         <span className="step-number">03</span>
                         <div>
-                          <h2>Industrial connection</h2>
-                          <p>Why this knowledge matters on a real robot.</p>
+                          <h2>{selected.practice ? "Apply it in practice" : "Industrial connection"}</h2>
+                          <p>{selected.practice ? "Try the task before checking your evidence." : "Why this knowledge matters on a real robot."}</p>
                         </div>
                       </div>
-                      <p className="body-copy">{selected.industrial}</p>
+                      {selected.practice ? <>
+                        <p className="body-copy">{selected.practice.task}</p>
+                        <details className="professional-evidence" key={selected.id}>
+                          <summary>Check expected evidence</summary>
+                          <p className="body-copy">{selected.practice.evidence}</p>
+                        </details>
+                        <p className="body-copy">
+                          Reference: <a href={selected.practice.reference.url}>{selected.practice.reference.label}</a>
+                        </p>
+                      </> : <p className="body-copy">{selected.industrial}</p>}
                     </article>
                   </div>
                   <div className="stack">
@@ -904,6 +917,12 @@ function App() {
           ) : active === "mastery" ? (
             <MasteryDashboard attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
               onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}/>
+          ) : active === "coach" ? (
+            <Suspense fallback={<p>Loading learning coach…</p>}>
+              <LearningCoach attempts={assessment.attempts} completed={completed}
+                onOpenLesson={openLesson} onOpenProject={(id) => navigate({ page: 'project', projectId: id })}
+                onOpenLab={(id) => navigate({ page: 'lab', labId: id })}/>
+            </Suspense>
           ) : active === "workspace" ? (
             <Suspense fallback={<p>Loading virtual workspace…</p>}><VirtualWorkspace /></Suspense>
           ) : active === "labs" ? (

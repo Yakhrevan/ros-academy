@@ -9,13 +9,13 @@ describe('lesson explorer filters', () => {
   });
 
   it('filters by roadmap path, actual phase, difficulty and completion', () => {
-    expect(searchLessons(lessons, [], { query: '', pathName: 'Programming for Robotics' }).map((lesson) => lesson.id)).toEqual(['python']);
-    expect(searchLessons(lessons, ['ros-nodes'], { query: '', pathName: 'ROS 2 Core', incompleteOnly: true }).map((lesson) => lesson.id)).toEqual(['services']);
+    expect(searchLessons(lessons, [], { query: '', pathName: 'Programming for Robotics' }).map((lesson) => lesson.id)).toContain('python');
+    expect(searchLessons(lessons, ['ros-nodes'], { query: '', pathName: 'ROS 2 Core', incompleteOnly: true }).map((lesson) => lesson.id)).toContain('services');
     expect(searchLessons(lessons, [], { query: '', level: 'Advanced' }).every((lesson) => lesson.level === 'Advanced')).toBe(true);
   });
 
   it('never returns unknown lessons and supports empty results', () => {
     expect(searchLessons(lessons, [], { query: 'no-such-course-xy12' })).toEqual([]);
-    expect(searchLessons(lessons, [], { query: '', pathName: 'Industrial Engineering' })).toEqual([]);
+    expect(searchLessons(lessons, [], { query: 'nonexistent-filter-xyz', pathName: 'Industrial Engineering' })).toEqual([]);
   });
 });

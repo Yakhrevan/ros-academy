@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { lessons } from './data/curriculum';
 
 beforeEach(() => { window.localStorage.clear(); window.location.hash = ''; });
 afterEach(() => { cleanup(); window.location.hash = ''; });
@@ -49,8 +50,8 @@ describe('learning UX integration', () => {
     expect(window.location.hash).toBe('#/study');
     expect(screen.getByRole('heading', { name: 'My learning dashboard' })).toBeTruthy();
     expect(screen.getByText('Need to compare actions and services')).toBeTruthy();
-    expect(screen.getByText('1 / 66')).toBeTruthy();
-    expect(screen.getByText('0 / 22')).toBeTruthy();
+    expect(screen.getByText(`1 / ${lessons.length * 3}`)).toBeTruthy();
+    expect(screen.getByText(`0 / ${lessons.length}`)).toBeTruthy();
     expect(screen.getByText('0 XP')).toBeTruthy();
   });
 
@@ -76,7 +77,7 @@ describe('learning UX integration', () => {
     window.location.hash = '#/mastery';
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
-    expect(screen.getByText('1 / 22')).toBeTruthy();
+    expect(screen.getByText(`1 / ${lessons.length}`)).toBeTruthy();
     expect(JSON.parse(window.localStorage.getItem('ros-academy:assessment-v1')!).attempts).toHaveLength(3);
   });
 });

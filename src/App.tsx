@@ -56,6 +56,7 @@ const ProjectsPage = lazy(() => import("./components/projects/ProjectsPage"));
 const LinuxCommandLessonPlayer = lazy(() => import("./components/learning/LinuxCommandLessonPlayer"));
 const ReleaseSettings = lazy(() => import("./features/release/ReleaseSettings"));
 const MathematicsEngineView = lazy(() => import("./components/math/MathematicsEngineView"));
+const LessonRichSections = lazy(() => import("./components/learning/LessonRichSections"));
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
@@ -585,6 +586,7 @@ function App() {
                       </div>
                       <p className="body-copy">{selected.industrial}</p>
                     </article>
+                    <LessonRichSections lesson={selected} />
                   </div>
                   <div className="stack">
                     <article className="panel quiz-panel">

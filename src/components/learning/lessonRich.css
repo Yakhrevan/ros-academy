@@ -1,0 +1,100 @@
+.rich-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.rich-derivations {
+  display: grid;
+  gap: 12px;
+}
+
+.rich-derivation-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  display: grid;
+  gap: 8px;
+}
+
+.rich-derivation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.rich-equation {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.rich-code-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rich-experiment {
+  display: grid;
+  gap: 10px;
+}
+
+.rich-trouble-list {
+  display: grid;
+  gap: 10px;
+}
+
+.rich-trouble-item {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  display: grid;
+  gap: 4px;
+}
+
+.rich-trouble-item strong {
+  font-size: 13px;
+  color: var(--amber);
+}
+
+.rich-trouble-item p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.rich-trouble-item span {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rich-ref-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.rich-ref-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.rich-ref-list a:hover {
+  text-decoration: underline;
+}

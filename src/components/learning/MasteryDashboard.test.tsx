@@ -23,7 +23,7 @@ describe('M3 mastery dashboard', () => {
   it('shows revision suggestions from wrong checks and accurate separate analytics', async () => {
     const { onOpenLesson, onOpenChallenge } = setup();
     expect(screen.getByRole('heading', { name: 'Mastery & assessment' })).toBeTruthy();
-    expect(screen.getByText('1 / 22')).toBeTruthy();
+    expect(screen.getByText('1 / 42')).toBeTruthy();
     expect(screen.getByText('1 lesson checks · 1 challenge submissions · 100% challenge accuracy')).toBeTruthy();
     const revision = screen.getByRole('heading', { name: 'What to practise next' }).closest('article')!;
     expect(within(revision).getAllByText('Nodes, topics & message flow')).toHaveLength(1);
@@ -37,11 +37,11 @@ describe('M3 mastery dashboard', () => {
   it('filters by phase and evidence status with an informative empty state', async () => {
     setup();
     await userEvent.selectOptions(screen.getByLabelText('Learning path'), 'ROS 2 Core');
-    expect(screen.getByRole('status').textContent).toContain('Showing 2 of 22 published topics');
+    expect(screen.getByRole('status').textContent).toContain('Showing 3 of 42 published topics');
     await userEvent.selectOptions(screen.getByLabelText('Evidence'), 'needs-review');
-    expect(screen.getByRole('status').textContent).toContain('Showing 1 of 22 published topics');
+    expect(screen.getByRole('status').textContent).toContain('Showing 1 of 42 published topics');
     await userEvent.selectOptions(screen.getByLabelText('Learning path'), 'Linux Fundamentals');
-    expect(screen.getByRole('status').textContent).toContain('Showing 0 of 22 published topics');
+    expect(screen.getByRole('status').textContent).toContain('Showing 0 of 42 published topics');
     expect(screen.getByText('No topics match those filters.')).toBeTruthy();
   });
 

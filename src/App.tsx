@@ -55,6 +55,8 @@ const ReleaseSettings = lazy(() => import("./features/release/ReleaseSettings"))
 const MathematicsEngineView = lazy(() => import("./components/math/MathematicsEngineView"));
 const EngineeringIdeView = lazy(() => import("./components/ide/EngineeringIdeView"));
 const NativeRuntimeView = lazy(() => import("./components/runtime/NativeRuntimeView"));
+const RobotDesignStudioView = lazy(() => import("./components/design/RobotDesignStudioView"));
+const AdvancedSimView = lazy(() => import("./components/labs/AdvancedSimView"));
 const LessonRichSections = lazy(() => import("./components/learning/LessonRichSections"));
 const RosVisualizerView = lazy(() => import("./components/ros/RosVisualizerView"));
 const PillarOverview = lazy(() => import("./components/platform/PillarOverview"));
@@ -357,6 +359,8 @@ function App() {
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "math", label: "Math & kinematics", icon: Atom },
     { id: "labs", label: "Practical labs", icon: Code2 },
+    { id: "sim-studio", label: "Advanced sim", icon: Activity },
+    { id: "design", label: "Robot design", icon: Layers3 },
     { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
     { id: "ide", label: "Engineering IDE", icon: Code2 },
     { id: "runtime", label: "Native ROS 2 runtime", icon: Cpu },
@@ -364,7 +368,7 @@ function App() {
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ide" || id === "runtime" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "sim-studio" || id === "design" || id === "workspace" || id === "ide" || id === "runtime" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -959,6 +963,10 @@ function App() {
             <EngineeringIdeView />
           ) : active === "runtime" ? (
             <NativeRuntimeView />
+          ) : active === "design" ? (
+            <RobotDesignStudioView />
+          ) : active === "sim-studio" ? (
+            <AdvancedSimView />
           ) : active === "games" ? (
             <ChallengesPage
               selectedId={route.page === "challenge" ? route.challengeId : null}

@@ -57,6 +57,7 @@ const ChallengesPage = lazy(() => import("./components/games/ChallengesPage"));
 const ProjectsPage = lazy(() => import("./components/projects/ProjectsPage"));
 const LinuxCommandLessonPlayer = lazy(() => import("./components/learning/LinuxCommandLessonPlayer"));
 const ReleaseSettings = lazy(() => import("./features/release/ReleaseSettings"));
+const MathematicsEngineView = lazy(() => import("./components/math/MathematicsEngineView"));
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
@@ -351,12 +352,14 @@ function App() {
     { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
     { id: "coach", label: "Learning coach", icon: Compass },
     { id: "ros", label: "ROS visualizer", icon: Network },
+    { id: "math", label: "Math & kinematics", icon: Atom },
     { id: "labs", label: "Practical labs", icon: Code2 },
     { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "workspace" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
     if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
@@ -940,6 +943,8 @@ function App() {
               }
               notify={notify}
             />
+          ) : active === "math" ? (
+            <MathematicsEngineView />
           ) : active === "games" ? (
             <ChallengesPage
               selectedId={route.page === "challenge" ? route.challengeId : null}

@@ -7,6 +7,7 @@ import { ACADEMY_PILLARS } from '../platform/registry';
 import type { PillarId } from '../platform/contracts';
 
 export type AcademyRoute =
+  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'math' | 'games' | 'projects' }
   | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' }
   | { page: 'lab'; labId: LabId }
   | { page: 'path'; pathName: string }
@@ -42,6 +43,8 @@ export function routeFromHash(hash: string): AcademyRoute {
   const [page, rawId, extra] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'release' && !rawId && !extra) return { page: 'release' };
   if (extra) return { page: 'dashboard' };
+  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'labs', 'workspace', 'ros', 'math', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'math' | 'games' | 'projects' };
   if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'coach', 'labs', 'workspace', 'ros', 'games', 'projects'].includes(page)) {
     return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' };
   }

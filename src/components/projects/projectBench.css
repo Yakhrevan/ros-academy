@@ -1,0 +1,10 @@
+.project-bench{min-width:0;padding:clamp(14px,3vw,22px);border-top:4px solid #218778}
+.project-bench h2{font-size:clamp(20px,3vw,27px);margin:5px 0 12px}
+.project-bench h3{font-size:14px;margin:0}.project-bench p{margin:6px 0 10px;overflow-wrap:anywhere}
+.project-bench-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px}
+.project-bench-facts>div{background:#eef5f8;border-radius:7px;padding:10px}
+.project-bench-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.project-bench-controls label{display:grid;gap:4px;font-weight:650}
+.project-bench select{min-height:44px;border:1px solid #93b0bd;border-radius:7px;color:#14384c;padding:5px;background:white;font:inherit}
+.project-bench button,.project-bench summary{min-height:44px}.project-bench summary{align-content:center;cursor:pointer}
+.project-bench :focus-visible{outline:2px solid #08746b;outline-offset:2px}
+.project-bench pre{max-height:270px;max-width:100%;overflow:auto}

@@ -23,7 +23,7 @@ test('challenge grading, persistence and navigation work in browser', async ({ p
 test('project roadmap opens and manual checklist persists across reload', async ({ page }) => {
   await page.goto('/ros-academy/');
   await page.locator('.sidebar').getByRole('button', { name: 'Projects', exact: true }).click();
-  await expect(page.getByRole('button', { name: /View project roadmap/i })).toHaveCount(4);
+  await expect(page.getByRole('button', { name: /View project roadmap/i })).toHaveCount(11);
   await page.getByRole('button', { name: /View project roadmap/i }).first().click();
   await expect(page.getByRole('heading', { name: /Differential-drive robot/i })).toBeVisible();
   await expect(page.getByText(/check_urdf robot.urdf/)).toBeVisible();
@@ -95,6 +95,11 @@ test('global search, concept filters and keyboard shortcut reveal all published 
   await expect(page.getByRole('heading', { name: 'No matching lessons' })).toBeVisible();
   await page.getByRole('button', { name: /Clear filters/i }).click();
   await expect(page.getByText('47 available lessons')).toBeVisible();
+  await expect(page.getByText('2 available lessons', { exact: true })).toBeVisible();
+  await page.getByLabel('Learning path').selectOption('Industrial Engineering');
+  await expect(page.getByRole('heading', { name: 'No matching lessons' })).toBeVisible();
+  await page.getByRole('button', { name: /Clear filters/i }).click();
+  await expect(page.getByText('42 available lessons')).toBeVisible();
   await search.fill('linux');
   await search.press('Escape');
   await expect(search).toHaveValue('');
@@ -146,6 +151,8 @@ test('M2 journal saves notes, bookmarks and personal checkpoints after reload', 
   await expect(page.getByText('Publisher -> topic -> subscription; check QoS.')).toBeVisible();
   await expect(page.getByText('1 / 141')).toBeVisible();
   await expect(page.getByText('0 / 47')).toBeVisible();
+  await expect(page.getByText('1 / 126')).toBeVisible();
+  await expect(page.getByText('0 / 42')).toBeVisible();
 });
 
 test('M2 self-checks do not award XP, mark lessons complete or alter graded progress', async ({ page }) => {
@@ -161,6 +168,11 @@ test('M2 self-checks do not award XP, mark lessons complete or alter graded prog
   await expect(page.locator('.xp-pill')).toContainText('0 XP');
   await page.goto('/ros-academy/#/paths/ros-2-core');
   await expect(page.getByText(/0 of \d+ available lessons completed/)).toBeVisible();
+  await expect(page.getByText('2 / 126')).toBeVisible();
+  await expect(page.getByText('0 / 42')).toBeVisible();
+  await expect(page.locator('.xp-pill')).toContainText('0 XP');
+  await page.goto('/ros-academy/#/paths/ros-2-core');
+  await expect(page.getByText('0 of 3 available lessons completed')).toBeVisible();
 });
 
 test('M2 roadmap shows every published lesson and navigable advisory prerequisites', async ({ page }) => {
@@ -208,6 +220,7 @@ test('M3 standard lesson attempts are submitted, persisted and separate from one
   await expect(page).toHaveURL(/#\/mastery$/);
   await expect(page.getByRole('heading', { name: 'Mastery & assessment' })).toBeVisible();
   await expect(page.locator('.mastery-stats')).toContainText('1 / 47');
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 42');
   await expect(page.locator('.mastery-stats')).toContainText('On track');
   await expect(page.locator('.mastery-history li')).toHaveCount(3);
   await page.reload();
@@ -226,6 +239,7 @@ test('M3 Linux command check records explicit attempts without marking a lesson 
   await expect(quiz).toContainText('Not quite');
   await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
   await expect(page.locator('.mastery-stats')).toContainText('1 / 47');
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 42');
   await expect(page.locator('.mastery-stats')).toContainText('Need revision');
   await expect(page.locator('.mastery-history')).toContainText('Linux check · pwd');
   await expect(page.locator('.xp-pill')).toContainText('0 XP');
@@ -240,6 +254,7 @@ test('M3 challenge history distinguishes practice from lesson mastery', async ({
   await page.getByRole('button', { name: 'Check answer' }).click();
   await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
   await expect(page.locator('.mastery-stats')).toContainText('0 / 47');
+  await expect(page.locator('.mastery-stats')).toContainText('0 / 42');
   await expect(page.locator('.mastery-history li')).toHaveCount(2);
   await expect(page.locator('.mastery-history')).toContainText('2 challenge submissions');
   await expect(page.locator('.xp-pill')).toContainText('15 XP');
@@ -255,3 +270,27 @@ for (const width of [320, 375, 768]) {
     expect(overflows).toBe(false);
   });
 }
+
+test('M8 professional curriculum exposes mobile practice evidence without changing existing progress', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(() => {
+    localStorage.setItem('ros-academy:dashboard-progress', JSON.stringify({ completed: ['linux-files'], lastLessonId: 'linux-files', xp: 20 }));
+  });
+  await page.goto('/ros-academy/#/paths/industrial-engineering');
+  await expect(page.getByText('0 of 3 available lessons completed')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Robot safety: risk review and evidence boundaries' })).toBeVisible();
+  await page.locator('.course-roadmap-step').filter({ has: page.getByRole('heading', { name: 'Robot safety: risk review and evidence boundaries', exact: true }) })
+    .getByRole('button', { name: 'Open lesson' }).click();
+  await expect(page).toHaveURL(/#\/lesson\/industrial-risk-review$/);
+  await expect(page.getByRole('heading', { name: 'Apply it in practice' })).toBeVisible();
+  const reveal = page.getByText('Check expected evidence', { exact: true });
+  const evidence = page.getByText(/Each line identifies mode, exposed person/);
+  await expect(evidence).toBeHidden();
+  await reveal.focus();
+  await page.keyboard.press('Enter');
+  await expect(evidence).toBeVisible();
+  await expect(page.getByRole('link', { name: 'OSHA Industrial Robots and Robot System Safety' })).toHaveAttribute('href', /^https:\/\/www\.osha\.gov\//);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.goto('/ros-academy/#/paths/linux-fundamentals');
+  await expect(page.getByText('1 of 15 available lessons completed')).toBeVisible();
+});

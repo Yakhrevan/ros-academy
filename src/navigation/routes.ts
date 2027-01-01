@@ -8,6 +8,7 @@ import type { PillarId } from '../platform/contracts';
 
 export type AcademyRoute =
   | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'math' | 'games' | 'projects' }
+  | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' }
   | { page: 'lab'; labId: LabId }
   | { page: 'path'; pathName: string }
   | { page: 'lesson'; lessonId: string }
@@ -44,6 +45,8 @@ export function routeFromHash(hash: string): AcademyRoute {
   if (extra) return { page: 'dashboard' };
   if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'labs', 'workspace', 'ros', 'math', 'games', 'projects'].includes(page)) {
     return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'math' | 'games' | 'projects' };
+  if (!rawId && ['dashboard', 'paths', 'study', 'mastery', 'coach', 'labs', 'workspace', 'ros', 'games', 'projects'].includes(page)) {
+    return { page: page as 'dashboard' | 'paths' | 'study' | 'mastery' | 'coach' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' };
   }
   if (!rawId) return { page: 'dashboard' };
 

@@ -16,6 +16,8 @@ describe('study dashboard', () => {
     }} onOpenLesson={onOpenLesson} onOpenPath={onOpenPath}/>);
     expect(screen.getByText(`1 / ${lessons.length}`)).toBeTruthy();
     expect(screen.getByText(`2 / ${lessons.length * 3}`)).toBeTruthy();
+    expect(screen.getByText('1 / 42')).toBeTruthy();
+    expect(screen.getByText('2 / 126')).toBeTruthy();
     expect(screen.getByText('Investigate discovery timing')).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: /Nodes, topics & message flow/i });
     await userEvent.click(buttons[0]);

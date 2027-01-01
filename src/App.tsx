@@ -60,6 +60,8 @@ const AdvancedSimView = lazy(() => import("./components/labs/AdvancedSimView"));
 const EngineeringHubView = lazy(() => import("./components/labs/EngineeringHubView"));
 const DiagnosticsView = lazy(() => import("./components/diagnostics/DiagnosticsView"));
 const LyraTutorView = lazy(() => import("./components/ai/LyraTutorView"));
+const FleetManagementView = lazy(() => import("./components/fleet/FleetManagementView"));
+const ResearchLabView = lazy(() => import("./components/research/ResearchLabView"));
 const LessonRichSections = lazy(() => import("./components/learning/LessonRichSections"));
 const RosVisualizerView = lazy(() => import("./components/ros/RosVisualizerView"));
 const PillarOverview = lazy(() => import("./components/platform/PillarOverview"));
@@ -366,6 +368,8 @@ function App() {
     { id: "engineering", label: "Control & industrial", icon: Zap },
     { id: "diagnostics", label: "Diagnostics", icon: Activity },
     { id: "ai-tutor", label: "LYRA AI Tutor", icon: Sparkles },
+    { id: "fleet", label: "Fleet management", icon: Network },
+    { id: "research", label: "AI & research", icon: Atom },
     { id: "design", label: "Robot design", icon: Layers3 },
     { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
     { id: "ide", label: "Engineering IDE", icon: Code2 },
@@ -374,7 +378,7 @@ function App() {
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "sim-studio" || id === "engineering" || id === "diagnostics" || id === "ai-tutor" || id === "design" || id === "workspace" || id === "ide" || id === "runtime" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "sim-studio" || id === "engineering" || id === "diagnostics" || id === "ai-tutor" || id === "fleet" || id === "research" || id === "design" || id === "workspace" || id === "ide" || id === "runtime" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -979,6 +983,10 @@ function App() {
             <DiagnosticsView />
           ) : active === "ai-tutor" ? (
             <LyraTutorView onOpenLessonById={(id) => { const found = lessons.find((l) => l.id === id); if (found) openLesson(found); }} />
+          ) : active === "fleet" ? (
+            <FleetManagementView />
+          ) : active === "research" ? (
+            <ResearchLabView />
           ) : active === "games" ? (
             <ChallengesPage
               selectedId={route.page === "challenge" ? route.challengeId : null}

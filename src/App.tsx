@@ -33,6 +33,7 @@ import {
   Network,
   NotebookPen,
   ClipboardCheck,
+  Compass,
   Play,
   Radio,
   RotateCcw,
@@ -45,6 +46,7 @@ import {
   Zap,
 } from "lucide-react";
 
+const LearningCoach = lazy(() => import("./components/learning/LearningCoach"));
 const VirtualWorkspace = lazy(() => import("./features/virtualRos/VirtualWorkspace"));
 
 const PracticalLabs = lazy(() => import("./components/labs/PracticalLabs"));
@@ -343,6 +345,7 @@ function App() {
     { id: "paths", label: "Learning path", icon: GitBranch },
     { id: "study", label: "My study dashboard", icon: NotebookPen },
     { id: "mastery", label: "Mastery & assessment", icon: ClipboardCheck },
+    { id: "coach", label: "Learning coach", icon: Compass },
     { id: "ros", label: "ROS visualizer", icon: Network },
     { id: "labs", label: "Practical labs", icon: Code2 },
     { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
@@ -350,7 +353,7 @@ function App() {
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "labs" || id === "workspace" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ros" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -900,6 +903,12 @@ function App() {
           ) : active === "mastery" ? (
             <MasteryDashboard attempts={assessment.attempts} completed={completed} storageError={assessmentStorageError}
               onOpenLesson={openLesson} onOpenChallenge={(id) => navigate({ page: 'challenge', challengeId: id })}/>
+          ) : active === "coach" ? (
+            <Suspense fallback={<p>Loading learning coach…</p>}>
+              <LearningCoach attempts={assessment.attempts} completed={completed}
+                onOpenLesson={openLesson} onOpenProject={(id) => navigate({ page: 'project', projectId: id })}
+                onOpenLab={(id) => navigate({ page: 'lab', labId: id })}/>
+            </Suspense>
           ) : active === "workspace" ? (
             <Suspense fallback={<p>Loading virtual workspace…</p>}><VirtualWorkspace /></Suspense>
           ) : active === "labs" ? (

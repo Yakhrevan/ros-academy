@@ -4,13 +4,8 @@ import { lessons, paths, phases } from "./data/curriculum";
 import { getLinuxCommandOutputs } from "./simulators/linux/commandOutputs";
 import { executeCommand } from "./simulators/linux/executeCommand";
 import LessonCard from "./components/learning/LessonCard";
-import LessonExplorer from "./components/learning/LessonExplorer";
 import LessonJournal from "./components/learning/LessonJournal";
 import StudyDashboard from "./components/learning/StudyDashboard";
-import MasteryDashboard from "./components/learning/MasteryDashboard";
-import CoursePathDetail from "./components/learning/CoursePathDetail";
-import RosVisualizerView from "./components/ros/RosVisualizerView";
-import PillarOverview from "./components/platform/PillarOverview";
 import { ACADEMY_PILLARS } from "./platform/registry";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
 import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
@@ -58,7 +53,13 @@ const ProjectsPage = lazy(() => import("./components/projects/ProjectsPage"));
 const LinuxCommandLessonPlayer = lazy(() => import("./components/learning/LinuxCommandLessonPlayer"));
 const ReleaseSettings = lazy(() => import("./features/release/ReleaseSettings"));
 const MathematicsEngineView = lazy(() => import("./components/math/MathematicsEngineView"));
+const EngineeringIdeView = lazy(() => import("./components/ide/EngineeringIdeView"));
 const LessonRichSections = lazy(() => import("./components/learning/LessonRichSections"));
+const RosVisualizerView = lazy(() => import("./components/ros/RosVisualizerView"));
+const PillarOverview = lazy(() => import("./components/platform/PillarOverview"));
+const MasteryDashboard = lazy(() => import("./components/learning/MasteryDashboard"));
+const LessonExplorer = lazy(() => import("./components/learning/LessonExplorer"));
+const CoursePathDetail = lazy(() => import("./components/learning/CoursePathDetail"));
 
 function App() {
   const { route, navigate } = useAcademyNavigation();
@@ -356,11 +357,12 @@ function App() {
     { id: "math", label: "Math & kinematics", icon: Atom },
     { id: "labs", label: "Practical labs", icon: Code2 },
     { id: "workspace", label: "Virtual ROS 2 workspace", icon: Terminal },
+    { id: "ide", label: "Engineering IDE", icon: Code2 },
     { id: "games", label: "Games & quizzes", icon: Gamepad2 },
     { id: "projects", label: "Projects", icon: Bot },
   ];
   const go = (id: string) => {
-    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
+    if (id === "dashboard" || id === "paths" || id === "study" || id === "mastery" || id === "coach" || id === "labs" || id === "workspace" || id === "ide" || id === "ros" || id === "math" || id === "games" || id === "projects") navigate({ page: id });
     setMobileOpen(false);
   };
   const openPath = (name: string) => {
@@ -598,7 +600,9 @@ function App() {
                         </p>
                       </> : <p className="body-copy">{selected.industrial}</p>}
                     </article>
-                    <LessonRichSections lesson={selected} />
+                    <Suspense fallback={null}>
+                      <LessonRichSections lesson={selected} />
+                    </Suspense>
                   </div>
                   <div className="stack">
                     <article className="panel quiz-panel">
@@ -679,7 +683,9 @@ function App() {
                         )}
                       </button>
                     </article>
-                    <LessonRichSections lesson={selected} />
+                    <Suspense fallback={null}>
+                      <LessonRichSections lesson={selected} />
+                    </Suspense>
                   </div>
                 </div>
                 <article className="panel lesson-practice-panel">
@@ -947,6 +953,8 @@ function App() {
             />
           ) : active === "math" ? (
             <MathematicsEngineView />
+          ) : active === "ide" ? (
+            <EngineeringIdeView />
           ) : active === "games" ? (
             <ChallengesPage
               selectedId={route.page === "challenge" ? route.challengeId : null}

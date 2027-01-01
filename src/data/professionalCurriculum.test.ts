@@ -6,9 +6,9 @@ import { lessonsForPath, normalizeCompletedLessons } from '../utils/progress';
 describe('professional curriculum publication', () => {
   it('adds 20 lessons to all eight published paths without orphaning any lesson', () => {
     const sequences = paths.map(({ name }) => lessonsForPath(name, lessons));
-    expect(sequences.map((sequence) => sequence.length)).toEqual([15, 4, 3, 3, 4, 6, 4, 3]);
-    expect(sequences.flat()).toHaveLength(42);
-    expect(new Set(lessons.map(({ id }) => id)).size).toBe(42);
+    expect(sequences.map((sequence) => sequence.length)).toEqual([15, 4, 3, 3, 5, 9, 5, 3]);
+    expect(sequences.flat()).toHaveLength(47);
+    expect(new Set(lessons.map(({ id }) => id)).size).toBe(47);
   });
 
   it.each(professionalLessons)('publishes a complete practice contract for $id', (lesson) => {

@@ -9,6 +9,9 @@ import LessonJournal from "./components/learning/LessonJournal";
 import StudyDashboard from "./components/learning/StudyDashboard";
 import MasteryDashboard from "./components/learning/MasteryDashboard";
 import CoursePathDetail from "./components/learning/CoursePathDetail";
+import RosVisualizerView from "./components/ros/RosVisualizerView";
+import PillarOverview from "./components/platform/PillarOverview";
+import { ACADEMY_PILLARS } from "./platform/registry";
 import { normalizeCompletedLessons, progressForPath } from "./utils/progress";
 import { useAcademyNavigation } from "./navigation/useAcademyNavigation";
 import { useStudyJournal } from "./hooks/useStudyJournal";
@@ -86,7 +89,8 @@ function App() {
   useEffect(() => {
     if (initialRouteRef.current) { initialRouteRef.current = false; return; }
     if (preserveSearchFocusRef.current) { preserveSearchFocusRef.current = false; return; }
-    mainRef.current?.focus();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    mainRef.current?.focus({ preventScroll: true });
   }, [route]);
   useEffect(() => {
     if (!mobileOpen) return;
@@ -403,7 +407,7 @@ function App() {
               }
             }}
             onKeyDown={(event) => { if (event.key === "Escape") { setSearch(""); event.currentTarget.blur(); } }}
-            placeholder="Search concepts, lessons…"
+            placeholder="Search lessons…"
           />
         </label>
         <div className="xp-pill">
@@ -452,7 +456,14 @@ function App() {
         </aside>
         <main id="main-content" className="main-content" ref={mainRef} tabIndex={-1}>
           <Suspense fallback={<p role="status">Loading Academy page…</p>}>
-          {active === "release" ? <ReleaseSettings /> : selected ? (
+          {route.page === "pillar" ? (
+            <PillarOverview
+              pillarId={route.pillarId}
+              onNavigateHash={(hash) => {
+                window.location.hash = hash;
+              }}
+            />
+          ) : active === "release" ? <ReleaseSettings /> : selected ? (
             selected.phase === "Linux Fundamentals" ? (
               <LinuxCommandLessonPlayer
                 lesson={selected}
@@ -896,182 +907,21 @@ function App() {
           ) : active === "labs" ? (
             <PracticalLabs selectedId={route.page === "lab" ? route.labId : null} onSelect={(id) => navigate(id ? { page: "lab", labId: id } : { page: "labs" })}/>
           ) : active === "ros" ? (
-            <section>
-              <div className="page-heading">
-                <span className="eyebrow">INTERACTIVE VISUALIZATION</span>
-                <h1>
-                  ROS 2 <span className="gradient-text">Communication Lab</span>
-                </h1>
-                <p>
-                  Step through the path from a publisher node to a subscriber
-                  callback.
-                </p>
-              </div>
-              <div className="panel graph-panel">
-                <div className="panel-heading">
-                  <span className="step-number">01</span>
-                  <div>
-                    <h2>Message flow explorer</h2>
-                    <p>Illustrative event flow · not a live ROS runtime</p>
-                  </div>
-                </div>
-                <div className="big-graph">
-                  <div className="graph-node publisher">
-                    <Radio />
-                    <b>Sensor node</b>
-                    <small>Publisher</small>
-                    <code>publish(msg)</code>
-                  </div>
-                  <div className="graph-link">
-                    <span>typed message</span>
-                    <ArrowRight />
-                    <i className={messageCount % 2 ? "pulse" : ""} />
-                  </div>
-                  <div className="graph-node topic-node">
-                    <Network />
-                    <b>/temperature</b>
-                    <small>std_msgs/msg/Float32</small>
-                    <code>Topic</code>
-                  </div>
-                  <div className="graph-link">
-                    <span>delivery if compatible</span>
-                    <ArrowRight />
-                    <i className={messageCount % 2 ? "pulse" : ""} />
-                  </div>
-                  <div className="graph-node subscriber">
-                    <Activity />
-                    <b>Display node</b>
-                    <small>Subscription</small>
-                    <code>callback(msg)</code>
-                  </div>
-                </div>
-                <div className="graph-controls">
-                  <button
-                    className="button-primary"
-                    onClick={() => {
-                      setMessageCount((v) => v + 1);
-                      if (
-                        !addXpOnce(
-                          "ros-visualizer:first-message",
-                          5,
-                          "First message simulated · +5 XP",
-                        )
-                      )
-                        notify("Message event simulated");
-                    }}
-                  >
-                    <Play size={15} /> Publish message
-                  </button>
-                  <button
-                    className="button-secondary"
-                    onClick={() => setMessageCount(0)}
-                  >
-                    <RotateCcw size={15} /> Reset
-                  </button>
-                  <span className="event-count">
-                    Messages simulated: <b>{messageCount}</b>
-                  </span>
-                </div>
-                <div className="event-log">
-                  <div className="log-header">
-                    EVENT TRACE <span>latest event first</span>
-                  </div>
-                  {messageCount === 0 ? (
-                    <p className="muted">
-                      Press “Publish message” to step through a message event.
-                    </p>
-                  ) : (
-                    <>
-                      {[...Array(Math.min(messageCount, 4))].map((_, i) => (
-                        <div className="log-line" key={messageCount - i}>
-                          <span className="log-time">
-                            T+{(messageCount - i) * 10} ms
-                          </span>
-                          <span className="log-ok">●</span> Publisher sends
-                          message #{messageCount - i} → topic → subscriber
-                          callback scheduled
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-              </div>
-              <div className="concept-grid">
-                <article className="panel">
-                  <span className="concept-icon green">
-                    <Bot />
-                  </span>
-                  <h3>Node</h3>
-                  <p>
-                    A process-level ROS computation unit that creates
-                    publishers, subscriptions, services and actions.
-                  </p>
-                </article>
-                <article className="panel">
-                  <span className="concept-icon purple">
-                    <Network />
-                  </span>
-                  <h3>Topic</h3>
-                  <p>
-                    A named, typed publish/subscribe channel. The topic itself
-                    does not execute application code.
-                  </p>
-                </article>
-                <article className="panel">
-                  <span className="concept-icon blue">
-                    <Layers3 />
-                  </span>
-                  <h3>Message</h3>
-                  <p>
-                    A typed data structure, such as Float32, LaserScan, Image or
-                    Odometry.
-                  </p>
-                </article>
-              </div>
-              <article className="panel dds-panel">
-                <div className="panel-heading">
-                  <span className="step-number purple">02</span>
-                  <div>
-                    <h2>What happens underneath?</h2>
-                    <p>Expand the conceptual ROS 2 communication stack.</p>
-                  </div>
-                </div>
-                <button
-                  className="button-secondary"
-                  onClick={() => setShowDds(!showDds)}
-                >
-                  {showDds ? "Hide internals" : "Inspect middleware layers"}{" "}
-                  <ChevronRight size={15} />
-                </button>
-                {showDds && (
-                  <div className="layer-stack">
-                    {[
-                      ["Application node", "Your publisher/subscriber logic"],
-                      ["rclpy / rclcpp", "Language-specific client library"],
-                      ["rcl", "Common client library"],
-                      ["RMW", "Middleware abstraction"],
-                      [
-                        "DDS implementation",
-                        "Discovery, endpoints and transport",
-                      ],
-                      [
-                        "Network / shared memory",
-                        "Data path depends on configuration",
-                      ],
-                    ].map(([a, b], i) => (
-                      <div className="layer-row" key={a}>
-                        <span>{i + 1}</span>
-                        <div>
-                          <b>{a}</b>
-                          <small>{b}</small>
-                        </div>
-                        {i < 5 && <ArrowDown size={15} />}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </article>
-            </section>
+            <RosVisualizerView
+              messageCount={messageCount}
+              setMessageCount={setMessageCount}
+              resetMessages={() => setMessageCount(0)}
+              showDds={showDds}
+              toggleDds={() => setShowDds((v) => !v)}
+              onSimulateFirstMessage={() =>
+                addXpOnce(
+                  "ros-visualizer:first-message",
+                  5,
+                  "First message simulated · +5 XP",
+                )
+              }
+              notify={notify}
+            />
           ) : active === "games" ? (
             <ChallengesPage
               selectedId={route.page === "challenge" ? route.challengeId : null}
@@ -1454,6 +1304,7 @@ function App() {
                     </div>
                     <button
                       className="text-button"
+                      aria-label="Open Linux path"
                       onClick={() => {
                         setSearch("Linux Fundamentals");
                         go("paths");
@@ -1497,7 +1348,7 @@ function App() {
                       <h2>ROS 2 message flow</h2>
                       <p>Publisher → topic → subscriber</p>
                     </div>
-                    <button className="text-button" onClick={() => go("ros")}>
+                    <button className="text-button" aria-label="Open ROS 2 lab" onClick={() => go("ros")}>
                       Open lab <ChevronRight size={14} />
                     </button>
                   </div>
@@ -1572,6 +1423,30 @@ function App() {
                       <small>{l.quiz}</small>
                     </div>
                     <ChevronRight size={17} />
+                  </button>
+                ))}
+              </div>
+              <div className="section-head">
+                <div>
+                  <span className="eyebrow">ROS ACADEMY 2.0 ARCHITECTURE</span>
+                  <h2>13 Engineering Platform Pillars</h2>
+                </div>
+                <span className="pillar-arch-note">Browser Sim · Native ROS 2 · GPU Sim</span>
+              </div>
+              <div className="pillars-grid">
+                {ACADEMY_PILLARS.map((pillar) => (
+                  <button
+                    key={pillar.id}
+                    className="pillar-card"
+                    onClick={() => { window.location.hash = pillar.routeHash; }}
+                  >
+                    <div className="pillar-card-top">
+                      <span className={"pillar-status " + pillar.status}>{pillar.status}</span>
+                      <span className="pillar-milestone">{pillar.milestone}</span>
+                    </div>
+                    <h3>{pillar.title}</h3>
+                    <p>{pillar.summary}</p>
+                    <span className="pillar-tier">{pillar.defaultTier}</span>
                   </button>
                 ))}
               </div>

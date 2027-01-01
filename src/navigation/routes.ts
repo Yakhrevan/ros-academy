@@ -3,6 +3,8 @@ import { challenges } from '../data/challenges';
 import { projects } from '../data/projects';
 import { labs } from '../simulators/practicalLabs';
 import type { LabId } from '../simulators/practicalLabs';
+import { ACADEMY_PILLARS } from '../platform/registry';
+import type { PillarId } from '../platform/contracts';
 
 export type AcademyRoute =
   | { page: 'dashboard' | 'paths' | 'study' | 'mastery' | 'labs' | 'workspace' | 'ros' | 'games' | 'projects' }
@@ -11,6 +13,7 @@ export type AcademyRoute =
   | { page: 'lesson'; lessonId: string }
   | { page: 'challenge'; challengeId: string }
   | { page: 'project'; projectId: string }
+  | { page: 'pillar'; pillarId: PillarId }
   | { page: 'release' };
 
 export function pathSlug(name: string): string {
@@ -30,6 +33,7 @@ export function routeToHash(route: AcademyRoute): string {
     case 'lesson': return `#/lesson/${encodeURIComponent(route.lessonId)}`;
     case 'challenge': return `#/games/${encodeURIComponent(route.challengeId)}`;
     case 'project': return `#/projects/${encodeURIComponent(route.projectId)}`;
+    case 'pillar': return `#/pillar/${encodeURIComponent(route.pillarId)}`;
     default: return `#/${route.page}`;
   }
 }
@@ -58,5 +62,6 @@ export function routeFromHash(hash: string): AcademyRoute {
   if (page === 'lesson' && lessons.some((lesson) => lesson.id === id)) return { page: 'lesson', lessonId: id };
   if (page === 'games' && challenges.some((challenge) => challenge.id === id)) return { page: 'challenge', challengeId: id };
   if (page === 'projects' && projects.some((project) => project.id === id)) return { page: 'project', projectId: id };
+  if (page === 'pillar' && ACADEMY_PILLARS.some((pillar) => pillar.id === id)) return { page: 'pillar', pillarId: id as PillarId };
   return { page: 'dashboard' };
 }

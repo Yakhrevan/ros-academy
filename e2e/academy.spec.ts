@@ -90,6 +90,11 @@ test('global search, concept filters and keyboard shortcut reveal all published 
   await expect(page).toHaveURL(/#\/paths$/);
   await expect(page.getByRole('heading', { name: 'DDS discovery & QoS' })).toBeVisible();
   await page.getByLabel('Learning path').selectOption('ROS 2 Internals');
+  await expect(page.getByText('2 available lessons')).toBeVisible();
+  await page.getByLabel('Learning path').selectOption('Industrial Engineering');
+  await expect(page.getByRole('heading', { name: 'No matching lessons' })).toBeVisible();
+  await page.getByRole('button', { name: /Clear filters/i }).click();
+  await expect(page.getByText('47 available lessons')).toBeVisible();
   await expect(page.getByText('2 available lessons', { exact: true })).toBeVisible();
   await page.getByLabel('Learning path').selectOption('Industrial Engineering');
   await expect(page.getByRole('heading', { name: 'No matching lessons' })).toBeVisible();
@@ -144,6 +149,8 @@ test('M2 journal saves notes, bookmarks and personal checkpoints after reload', 
   await expect(page).toHaveURL(/#\/study$/);
   await expect(page.getByRole('heading', { name: 'Bookmarked lessons' })).toBeVisible();
   await expect(page.getByText('Publisher -> topic -> subscription; check QoS.')).toBeVisible();
+  await expect(page.getByText('1 / 141')).toBeVisible();
+  await expect(page.getByText('0 / 47')).toBeVisible();
   await expect(page.getByText('1 / 126')).toBeVisible();
   await expect(page.getByText('0 / 42')).toBeVisible();
 });
@@ -156,6 +163,11 @@ test('M2 self-checks do not award XP, mark lessons complete or alter graded prog
   await page.getByRole('checkbox', { name: /I know where this applies/i }).check();
   await expect(page.getByText(/2 of 3 self-checked/)).toBeVisible();
   await page.locator('.sidebar').getByRole('button', { name: 'My study dashboard' }).click();
+  await expect(page.getByText('2 / 141')).toBeVisible();
+  await expect(page.getByText('0 / 47')).toBeVisible();
+  await expect(page.locator('.xp-pill')).toContainText('0 XP');
+  await page.goto('/ros-academy/#/paths/ros-2-core');
+  await expect(page.getByText(/0 of \d+ available lessons completed/)).toBeVisible();
   await expect(page.getByText('2 / 126')).toBeVisible();
   await expect(page.getByText('0 / 42')).toBeVisible();
   await expect(page.locator('.xp-pill')).toContainText('0 XP');
@@ -207,6 +219,7 @@ test('M3 standard lesson attempts are submitted, persisted and separate from one
   await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
   await expect(page).toHaveURL(/#\/mastery$/);
   await expect(page.getByRole('heading', { name: 'Mastery & assessment' })).toBeVisible();
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 47');
   await expect(page.locator('.mastery-stats')).toContainText('1 / 42');
   await expect(page.locator('.mastery-stats')).toContainText('On track');
   await expect(page.locator('.mastery-history li')).toHaveCount(3);
@@ -225,6 +238,7 @@ test('M3 Linux command check records explicit attempts without marking a lesson 
   await quiz.getByRole('button', { name: 'Check answer' }).click();
   await expect(quiz).toContainText('Not quite');
   await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
+  await expect(page.locator('.mastery-stats')).toContainText('1 / 47');
   await expect(page.locator('.mastery-stats')).toContainText('1 / 42');
   await expect(page.locator('.mastery-stats')).toContainText('Need revision');
   await expect(page.locator('.mastery-history')).toContainText('Linux check · pwd');
@@ -239,6 +253,7 @@ test('M3 challenge history distinguishes practice from lesson mastery', async ({
   await page.getByRole('button', { name: /subscription callback in a node/i }).click();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await page.locator('.sidebar').getByRole('button', { name: 'Mastery & assessment' }).click();
+  await expect(page.locator('.mastery-stats')).toContainText('0 / 47');
   await expect(page.locator('.mastery-stats')).toContainText('0 / 42');
   await expect(page.locator('.mastery-history li')).toHaveCount(2);
   await expect(page.locator('.mastery-history')).toContainText('2 challenge submissions');

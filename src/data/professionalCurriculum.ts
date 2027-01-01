@@ -5,6 +5,7 @@ const git = 'https://git-scm.com/docs';
 const control = 'https://control.ros.org/humble/doc';
 const fm = 'https://www.ros.org/reps/rep-0105.html';
 const nav = 'https://api.nav2.org/nav2-humble/html/';
+type Entry = Omit<Lesson, 'icon' | 'level' | 'industrial' | 'experiment' | 'references'> & {
 type Entry = Omit<Lesson, 'icon' | 'level' | 'industrial' | 'practice'> & {
   task: string;
   evidence: string;
@@ -283,5 +284,12 @@ export const professionalLessons: Lesson[] = entries.map(({ task, evidence, sour
   icon: '▣',
   level: 'Intermediate',
   industrial: evidence,
+  experiment: {
+    title: 'Engineering verification task',
+    setup: task,
+    expectedResult: evidence,
+    measuredNote: 'Execute in an isolated ROS 2 or Python environment; browser text is illustrative.',
+  },
+  references: [{ label: source[0], url: source[1] }],
   practice: { task, evidence, reference: { label: source[0], url: source[1] } },
 }));

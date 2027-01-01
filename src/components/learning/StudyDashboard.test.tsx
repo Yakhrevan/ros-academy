@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StudyDashboard from './StudyDashboard';
+import { lessons } from '../../data/curriculum';
 
 afterEach(cleanup);
 
@@ -13,6 +14,8 @@ describe('study dashboard', () => {
     render(<StudyDashboard completed={['linux-files']} study={{
       'ros-nodes': { note: 'Investigate discovery timing', bookmarked: true, checkpoints: ['understand', 'reflect'] },
     }} onOpenLesson={onOpenLesson} onOpenPath={onOpenPath}/>);
+    expect(screen.getByText(`1 / ${lessons.length}`)).toBeTruthy();
+    expect(screen.getByText(`2 / ${lessons.length * 3}`)).toBeTruthy();
     expect(screen.getByText('1 / 42')).toBeTruthy();
     expect(screen.getByText('2 / 126')).toBeTruthy();
     expect(screen.getByText('Investigate discovery timing')).toBeTruthy();
